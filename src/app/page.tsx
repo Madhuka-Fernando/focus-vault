@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import { Database, Sparkles } from "lucide-react";
 import { Header } from "@/components/layout/Header";
 import { MobileNav } from "@/components/layout/MobileNav";
+import { IdeaVault } from "@/components/vault/IdeaVault";
 import { useDailyTasks, useDatabaseReady } from "@/db/hooks";
 import { getTodayDateString } from "@/utils/dateUtils";
 import type { MobileTab } from "@/types";
@@ -26,35 +27,14 @@ export default function HomePage() {
       <main className="flex-1 mx-auto w-full max-w-6xl px-4 sm:px-6 pt-6 pb-24 md:pb-12">
         {/* Responsive Split Workspace on Desktop (>768px) / Tabbed View on Mobile (<=768px) */}
         <div className="grid grid-cols-1 md:grid-cols-12 gap-6 lg:gap-8 items-start">
-          {/* LEFT PANEL: Idea Vault Skeleton */}
+          {/* LEFT PANEL: Idea Vault (Zero-Friction Capture) */}
           <section
             aria-label="Idea Vault"
             className={`${
               activeTab === "vault" ? "block" : "hidden"
-            } md:block md:col-span-5 lg:col-span-4`}
+            } md:block md:col-span-5 lg:col-span-5`}
           >
-            <div className="flex items-center justify-between mb-3">
-              <span className="section-kicker">IDEA VAULT</span>
-              <span className="text-fine-print text-ink-muted-48 dark:text-body-muted tabular-nums">
-                {counts.ideas} saved
-              </span>
-            </div>
-
-            {/* Capture Pill Input Skeleton (design.md: 44px height, 9999px pill radius, 17px body text) */}
-            <div className="h-[44px] w-full rounded-pill bg-canvas dark:bg-surface-tile-1 border border-hairline dark:border-hairline-dark px-[18px] flex items-center text-body text-ink-muted-48 dark:text-body-muted mb-3">
-              <span>Capture an idea... (Milestone 2)</span>
-            </div>
-
-            {/* Hairline Vault Container */}
-            <div className="rounded-lg bg-canvas dark:bg-surface-tile-1 border border-hairline dark:border-hairline-dark px-[24px] py-[20px]">
-              <p className="text-body-strong font-semibold text-ink dark:text-body-on-dark mb-1">
-                Zero-Friction Capture
-              </p>
-              <p className="text-body text-ink-muted-80 dark:text-body-muted">
-                Unstructured thoughts live here without dates, tags, or overdue
-                pressure until you promote them to today.
-              </p>
-            </div>
+            <IdeaVault />
           </section>
 
           {/* RIGHT PANEL: Today's Focus Board Skeleton */}
@@ -62,7 +42,7 @@ export default function HomePage() {
             aria-label="Today's Focus"
             className={`${
               activeTab === "today" ? "block" : "hidden"
-            } md:block md:col-span-7 lg:col-span-8 space-y-6`}
+            } md:block md:col-span-7 lg:col-span-7 space-y-6`}
           >
             <div>
               <div className="flex items-center justify-between mb-3">

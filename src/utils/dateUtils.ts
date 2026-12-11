@@ -51,3 +51,23 @@ export function formatHours(minutes: number): string {
   if (hours === 0) return "0.0h";
   return `${hours.toFixed(1)}h`;
 }
+
+/**
+ * Formats an idea creation timestamp calmly (e.g., "2:15 PM" if today, or "Dec 11" otherwise).
+ */
+export function formatIdeaTimestamp(timestamp: number): string {
+  const date = new Date(timestamp);
+  const isToday = formatDateKey(date) === formatDateKey(new Date());
+
+  if (isToday) {
+    return new Intl.DateTimeFormat("en-US", {
+      hour: "numeric",
+      minute: "2-digit",
+    }).format(date);
+  }
+
+  return new Intl.DateTimeFormat("en-US", {
+    month: "short",
+    day: "numeric",
+  }).format(date);
+}

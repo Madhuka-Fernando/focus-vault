@@ -2,8 +2,34 @@
 
 import { useEffect, useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
+import { v4 as uuidv4 } from "uuid";
 import { db, initializeDatabase } from "./db";
 import type { DailyLog, DailyTask, Idea } from "@/types";
+
+export async function addIdea(rawContent: string): Promise<Idea | null> {
+  const content = rawContent.trim();
+  if (!content) return null;
+
+  const idea: Idea = {
+    id: uuidv4(),
+    content,
+    createdAt: Date.now(),
+    isArchived: false,
+  };
+
+  await db.ideas.add(idea);
+  return idea;
+}
+
+export async function updateIdea(id: string, rawContent: string): Promise<void> {
+  const content = rawContent.trim();
+  if (!content) return;
+  await db.ideas.update(id, { content });
+}
+
+export async function deleteIdea(id: string): Promise<void> {
+  await db.ideas.delete(id);
+}
 
 export function useDatabaseReady() {
   const [isReady, setIsReady] = useState(false);
