@@ -1,0 +1,123 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* Brand & Interactive Accent (Single Accent Rule) */
+  --color-primary: #059669;
+  --color-primary-focus: #10b981;
+  --color-primary-on-dark: #34d399;
+  --color-primary-tint: rgba(5, 150, 105, 0.08);
+
+  /* Semantic / Gentle Nudges (Never harsh red) */
+  --color-warning-amber: #d97706;
+  --color-warning-tint: rgba(217, 119, 6, 0.10);
+
+  /* Light Mode Surfaces (Warm Parchment System) */
+  --color-canvas: #ffffff;
+  --color-canvas-parchment: #faf9f6;
+  --color-surface-pearl: #f3f2ee;
+  --color-surface-frosted-light: rgba(250, 249, 246, 0.80);
+
+  /* Dark Mode Surfaces (Deep Slate System) */
+  --color-surface-dark-canvas: #0f172a;
+  --color-surface-tile-1: #1e293b;
+  --color-surface-tile-2: #263349;
+  --color-surface-tile-3: #090d16;
+  --color-surface-frosted-dark: rgba(15, 23, 42, 0.80);
+
+  /* Typography Ink */
+  --color-ink: #1d1d1f;
+  --color-body: #1d1d1f;
+  --color-body-on-dark: #f8fafc;
+  --color-body-muted: #94a3b8;
+  --color-ink-muted-80: #333333;
+  --color-ink-muted-48: #7a7a7a;
+
+  /* Hairlines & Dividers */
+  --color-divider-soft: rgba(0, 0, 0, 0.04);
+  --color-hairline: #e5e5e7;
+  --color-hairline-dashed: #d2d2d7;
+  --color-hairline-dark: rgba(255, 255, 255, 0.08);
+
+  --color-on-primary: #ffffff;
+  --color-on-dark: #ffffff;
+
+  /* Radii */
+  --radius-none: 0px;
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
+  --radius-pill: 9999px;
+  --radius-full: 9999px;
+
+  /* Spacing */
+  --space-xxs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 17px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+  --space-xxl: 48px;
+
+  /* Active Theme Semantic Tokens (Default: Light) */
+  --bg-app: var(--color-canvas-parchment);
+  --bg-card: var(--color-canvas);
+  --bg-secondary: var(--color-surface-pearl);
+  --bg-frosted: var(--color-surface-frosted-light);
+  --text-primary: var(--color-ink);
+  --text-secondary: var(--color-ink-muted-80);
+  --text-muted: var(--color-ink-muted-48);
+  --border-hairline: var(--color-hairline);
+  --accent-interactive: var(--color-primary);
+}
+
+.dark {
+  --bg-app: var(--color-surface-dark-canvas);
+  --bg-card: var(--color-surface-tile-1);
+  --bg-secondary: var(--color-surface-tile-2);
+  --bg-frosted: var(--color-surface-frosted-dark);
+  --text-primary: var(--color-body-on-dark);
+  --text-secondary: var(--color-body-muted);
+  --text-muted: var(--color-body-muted);
+  --border-hairline: var(--color-hairline-dark);
+  --accent-interactive: var(--color-primary-on-dark);
+}
+
+@layer base {
+  html {
+    font-family: "SF Pro Text", "SF Pro Display", -apple-system, BlinkMacSystemFont, "Inter", var(--font-inter), system-ui, sans-serif;
+    font-size: 17px;
+    font-weight: 400;
+    line-height: 1.47;
+    letter-spacing: -0.374px;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background-color: var(--bg-app);
+    color: var(--text-primary);
+    font-size: 17px;
+    font-weight: 400;
+    line-height: 1.47;
+    letter-spacing: -0.374px;
+  }
+}
+
+@layer components {
+  .frosted-bar {
+    background-color: var(--bg-frosted);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    backdrop-filter: saturate(180%) blur(20px);
+  }
+
+  .section-kicker {
+    @apply text-micro-label uppercase font-semibold text-ink-muted-48 dark:text-body-muted select-none;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}

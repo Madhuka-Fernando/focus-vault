@@ -1,0 +1,9 @@
+{
+  "name": "FocusVault",
+  "short_name": "FocusVault",
+  "description": "Human-centered, guilt-free personal task and idea manager.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FAF9F6",
+  "theme_color": "#FAF9F6"
+}

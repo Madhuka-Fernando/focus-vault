@@ -1,0 +1,53 @@
+/**
+ * Formats a Date object as local "YYYY-MM-DD" (avoiding UTC timezone shifts).
+ */
+export function formatDateKey(date: Date = new Date()): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+/**
+ * Returns today's date in local "YYYY-MM-DD" format.
+ */
+export function getTodayDateString(): string {
+  return formatDateKey(new Date());
+}
+
+/**
+ * Parses a "YYYY-MM-DD" string into a local Date at midnight.
+ */
+export function parseDateKey(dateStr: string): Date {
+  const [year, month, day] = dateStr.split("-").map(Number);
+  return new Date(year, month - 1, day);
+}
+
+/**
+ * Shifts a "YYYY-MM-DD" date string by `days` (+/-).
+ */
+export function shiftDateString(dateStr: string, days: number): string {
+  const date = parseDateKey(dateStr);
+  date.setDate(date.getDate() + days);
+  return formatDateKey(date);
+}
+
+/**
+ * Formats a human-readable header date, e.g. "Friday, Dec 11".
+ */
+export function formatHeaderDate(date: Date = new Date()): string {
+  return new Intl.DateTimeFormat("en-US", {
+    weekday: "long",
+    month: "short",
+    day: "numeric",
+  }).format(date);
+}
+
+/**
+ * Formats minutes as hours string for capacity display, e.g. 90 -> "1.5h", 0 -> "0h".
+ */
+export function formatHours(minutes: number): string {
+  const hours = minutes / 60;
+  if (hours === 0) return "0.0h";
+  return `${hours.toFixed(1)}h`;
+}
