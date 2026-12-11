@@ -1,13 +1,13 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Database, Sparkles } from "lucide-react";
 import { Header } from "@/components/layout/Header";
 import { MobileNav } from "@/components/layout/MobileNav";
+import { TodayBoard } from "@/components/today/TodayBoard";
 import { IdeaVault } from "@/components/vault/IdeaVault";
-import { useDailyTasks, useDatabaseReady } from "@/db/hooks";
+import { promoteIdeaToToday, useDailyTasks } from "@/db/hooks";
 import { getTodayDateString } from "@/utils/dateUtils";
-import type { MobileTab } from "@/types";
+import type { Idea, MobileTab } from "@/types";
 
 export default function HomePage() {
   const [activeTab, setActiveTab] = useState<MobileTab>("today");
@@ -17,8 +17,13 @@ export default function HomePage() {
     setTodayKey(getTodayDateString());
   }, []);
 
-  const { isReady, error, counts } = useDatabaseReady();
-  const { totalLoggedMinutes } = useDailyTasks(todayKey || "1970-01-01");
+  const resolvedDate = todayKey || "1970-01-01";
+  const { totalLoggedMinutes } = useDailyTasks(resolvedDate);
+
+  const handlePromoteIdea = async (idea: Idea) => {
+    const targetDate = todayKey || getTodayDateString();
+    await promoteIdeaToToday(idea, targetDate);
+  };
 
   return (
     <div className="min-h-screen flex flex-col bg-canvas-parchment dark:bg-surface-dark-canvas">
@@ -27,109 +32,24 @@ export default function HomePage() {
       <main className="flex-1 mx-auto w-full max-w-6xl px-4 sm:px-6 pt-6 pb-24 md:pb-12">
         {/* Responsive Split Workspace on Desktop (>768px) / Tabbed View on Mobile (<=768px) */}
         <div className="grid grid-cols-1 md:grid-cols-12 gap-6 lg:gap-8 items-start">
-          {/* LEFT PANEL: Idea Vault (Zero-Friction Capture) */}
+          {/* LEFT PANEL: Idea Vault (Zero-Friction Capture + Promote to Today) */}
           <section
             aria-label="Idea Vault"
             className={`${
               activeTab === "vault" ? "block" : "hidden"
             } md:block md:col-span-5 lg:col-span-5`}
           >
-            <IdeaVault />
+            <IdeaVault onPromoteIdea={handlePromoteIdea} />
           </section>
 
-          {/* RIGHT PANEL: Today's Focus Board Skeleton */}
+          {/* RIGHT PANEL: "Rule of 3" Today's Focus Board */}
           <section
             aria-label="Today's Focus"
             className={`${
               activeTab === "today" ? "block" : "hidden"
-            } md:block md:col-span-7 lg:col-span-7 space-y-6`}
+            } md:block md:col-span-7 lg:col-span-7`}
           >
-            <div>
-              <div className="flex items-center justify-between mb-3">
-                <span className="section-kicker">MAIN 3 PRIORITIES</span>
-                <span className="text-fine-print text-ink-muted-48 dark:text-body-muted">
-                  Soft Cap · Rule of 3
-                </span>
-              </div>
-
-              {/* 3 Main Priority Empty Slot Cards (design.md: 18px radius, 1px dashed #d2d2d7 hairline, 20px 24px padding) */}
-              <div className="space-y-3">
-                {[1, 2, 3].map((slot) => (
-                  <div
-                    key={slot}
-                    className="rounded-lg border border-dashed border-hairline-dashed dark:border-white/[0.14] px-[24px] py-[20px] flex items-center justify-between"
-                  >
-                    <div className="flex items-center gap-3">
-                      <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-surface-pearl dark:bg-surface-tile-1 text-fine-print font-semibold text-ink-muted-48 dark:text-body-muted tabular-nums">
-                        {slot}
-                      </span>
-                      <span className="text-caption text-ink-muted-48 dark:text-body-muted">
-                        + Pick a priority from Vault or type here
-                      </span>
-                    </div>
-                    <span className="hidden sm:inline-block text-fine-print text-ink-muted-48 dark:text-body-muted">
-                      Milestone 3
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Local Database Status Card (Verifies Dexie IndexedDB Layer for Milestone 1) */}
-            <div>
-              <div className="flex items-center justify-between mb-3">
-                <span className="section-kicker">LOCAL DATABASE LAYER</span>
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-pill bg-primary-tint text-pill-label font-semibold text-primary dark:text-primary-on-dark">
-                  <Sparkles size={12} strokeWidth={2} />
-                  <span>{isReady ? "IndexedDB Ready" : "Connecting..."}</span>
-                </span>
-              </div>
-
-              <div className="rounded-lg bg-canvas dark:bg-surface-tile-1 border border-hairline dark:border-hairline-dark px-[24px] py-[20px]">
-                <div className="flex items-start justify-between gap-4 mb-4">
-                  <div>
-                    <h2 className="text-body-strong font-semibold text-ink dark:text-body-on-dark">
-                      FocusVaultDB · Pure Local-First Storage
-                    </h2>
-                    <p className="text-caption text-ink-muted-80 dark:text-body-muted mt-0.5">
-                      {error
-                        ? `Database notice: ${error}`
-                        : "Dexie.js schema initialized locally in your browser with zero external servers."}
-                    </p>
-                  </div>
-                  <div className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-surface-pearl dark:bg-surface-tile-2 text-primary dark:text-primary-on-dark">
-                    <Database size={17} strokeWidth={1.9} />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-3 gap-2.5">
-                  <div className="rounded-md bg-surface-pearl dark:bg-surface-tile-2 px-3.5 py-2.5">
-                    <div className="text-micro-label uppercase font-semibold text-ink-muted-48 dark:text-body-muted">
-                      IDEAS
-                    </div>
-                    <div className="text-body-strong font-semibold text-ink dark:text-body-on-dark tabular-nums mt-1">
-                      {counts.ideas}
-                    </div>
-                  </div>
-                  <div className="rounded-md bg-surface-pearl dark:bg-surface-tile-2 px-3.5 py-2.5">
-                    <div className="text-micro-label uppercase font-semibold text-ink-muted-48 dark:text-body-muted">
-                      TASKS
-                    </div>
-                    <div className="text-body-strong font-semibold text-ink dark:text-body-on-dark tabular-nums mt-1">
-                      {counts.tasks}
-                    </div>
-                  </div>
-                  <div className="rounded-md bg-surface-pearl dark:bg-surface-tile-2 px-3.5 py-2.5">
-                    <div className="text-micro-label uppercase font-semibold text-ink-muted-48 dark:text-body-muted">
-                      DAILY LOGS
-                    </div>
-                    <div className="text-body-strong font-semibold text-ink dark:text-body-on-dark tabular-nums mt-1">
-                      {counts.dailyLogs}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
+            <TodayBoard date={resolvedDate} />
           </section>
 
           {/* MOBILE STATS TAB SKELETON (Visible when 'Stats' tab is selected on mobile) */}
@@ -137,14 +57,16 @@ export default function HomePage() {
             aria-label="Consistency and Stats"
             className={`${
               activeTab === "stats" ? "block" : "hidden"
-            } md:hidden space-y-3`}
+            } md:hidden`}
           >
-            <span className="section-kicker block">CONSISTENCY & REFLECTION</span>
+            <div className="h-5 flex items-center px-1 mb-2.5">
+              <span className="section-kicker">CONSISTENCY & REFLECTION</span>
+            </div>
             <div className="rounded-lg bg-canvas dark:bg-surface-tile-1 border border-hairline dark:border-hairline-dark px-[24px] py-[20px]">
               <p className="text-body-strong font-semibold text-ink dark:text-body-on-dark mb-1">
                 12-Week Activity Grid & Evening Check-In
               </p>
-              <p className="text-body text-ink-muted-80 dark:text-body-muted">
+              <p className="text-body font-normal text-ink-muted-80 dark:text-body-muted">
                 Calm consistency tracking without streak-reset guilt arrives in
                 Milestone 5.
               </p>

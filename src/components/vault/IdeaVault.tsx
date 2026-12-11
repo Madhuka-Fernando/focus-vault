@@ -56,9 +56,9 @@ export function IdeaVault({ onPromoteIdea }: IdeaVaultProps) {
   return (
     <div className="flex flex-col">
       {/* Section Kicker Header */}
-      <div className="flex items-center justify-between mb-3">
+      <div className="h-5 flex items-center justify-between px-1 mb-2.5">
         <span className="section-kicker">IDEA VAULT</span>
-        <span className="text-fine-print font-normal text-ink-muted-48 dark:text-body-muted tabular-nums">
+        <span className="text-fine-print font-normal text-ink-muted-48 dark:text-body-muted tabular-nums leading-none">
           {normalizedQuery
             ? `${filteredIdeas.length} of ${ideas.length} saved`
             : `${ideas.length} saved`}

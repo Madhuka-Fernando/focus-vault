@@ -107,13 +107,13 @@ export function IdeaItem({
   }
 
   return (
-    <li className="group flex items-start justify-between gap-2.5 rounded-md px-[14px] py-[12px] hover:bg-surface-pearl dark:hover:bg-surface-tile-2 transition-colors duration-150">
+    <li className="group flex items-center justify-between gap-3 rounded-md px-[14px] py-[12px] hover:bg-surface-pearl dark:hover:bg-surface-tile-2 transition-colors duration-150">
       <div
         onDoubleClick={startEditing}
         title="Double-click to edit"
         className="flex-1 min-w-0 select-text"
       >
-        <p className="text-body font-normal text-ink dark:text-body-on-dark break-words">
+        <p className="text-body leading-6 font-normal text-ink dark:text-body-on-dark break-words">
           {idea.content}
         </p>
         <span className="mt-0.5 block text-fine-print font-normal text-ink-muted-48 dark:text-body-muted tabular-nums">
@@ -121,7 +121,7 @@ export function IdeaItem({
         </span>
       </div>
 
-      <div className="flex items-center gap-1 shrink-0 opacity-100 md:opacity-0 md:group-hover:opacity-100 md:focus-within:opacity-100 transition-opacity duration-150">
+      <div className="flex items-center gap-0.5 shrink-0 -mr-1 opacity-100 md:opacity-0 md:group-hover:opacity-100 md:focus-within:opacity-100 transition-opacity duration-150">
         <button
           type="button"
           onClick={startEditing}
@@ -148,7 +148,7 @@ export function IdeaItem({
             onClick={() => void onPromote(idea)}
             aria-label={`Promote to Today: ${idea.content}`}
             title="Promote to Today"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-primary-tint text-primary dark:text-primary-on-dark hover:bg-primary hover:text-on-primary dark:hover:bg-primary-on-dark dark:hover:text-surface-dark-canvas active:scale-95 transition-transform duration-150"
+            className="ml-0.5 inline-flex h-8 w-8 items-center justify-center rounded-full bg-primary-tint text-primary dark:text-primary-on-dark hover:bg-primary hover:text-on-primary dark:hover:bg-primary-on-dark dark:hover:text-surface-dark-canvas active:scale-95 transition-transform duration-150"
           >
             <ArrowRight size={15} strokeWidth={2.1} />
           </button>
