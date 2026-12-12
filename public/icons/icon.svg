@@ -1,12 +1,29 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
-  <rect width="512" height="512" rx="112" fill="#121212" />
-  <circle cx="256" cy="256" r="154" fill="#181818" stroke="#1ed760" stroke-width="32" />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!-- Full-bleed #181818 rounded-square vault base with subtle metallic rim -->
+  <rect x="0" y="0" width="64" height="64" rx="14" fill="#181818" />
+  <rect x="1" y="1" width="62" height="62" rx="13" fill="none" stroke="#2e2e2e" stroke-width="2" />
+
+  <!-- Soft outer glow behind the #1ed760 focus ring -->
+  <circle cx="32" cy="32" r="22.5" fill="none" stroke="#1ed760" stroke-opacity="0.22" stroke-width="8" />
+
+  <!-- Bold #1ed760 glowing green focus ring -->
+  <circle cx="32" cy="32" r="22.5" fill="#121212" stroke="#1ed760" stroke-width="4.5" />
+
+  <!-- 4 pixel-snapped cardinal tick marks (12, 3, 6, 9 o'clock) -->
+  <g stroke="#1ed760" stroke-width="4" stroke-linecap="round">
+    <line x1="32" y1="4.5" x2="32" y2="12.5" />
+    <line x1="59.5" y1="32" x2="51.5" y2="32" />
+    <line x1="32" y1="51.5" x2="32" y2="59.5" />
+    <line x1="4.5" y1="32" x2="12.5" y2="32" />
+  </g>
+
+  <!-- Subtle #C9963B inner brass ring -->
+  <circle cx="32" cy="32" r="14" fill="#121212" stroke="#C9963B" stroke-width="3" />
+
+  <!-- Bold #1ed760 central keyhole silhouette -->
+  <circle cx="32" cy="28.5" r="4.8" fill="#1ed760" />
   <path
-    d="M197 264L240 307L320 218"
-    fill="none"
-    stroke="#1ed760"
-    stroke-width="36"
-    stroke-linecap="round"
-    stroke-linejoin="round"
+    d="M29.3 31.2H34.7L36.3 40.3C36.4 41.0 35.9 41.6 35.2 41.6H28.8C28.1 41.6 27.6 41.0 27.7 40.3L29.3 31.2Z"
+    fill="#1ed760"
   />
 </svg>
