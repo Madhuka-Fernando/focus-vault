@@ -29,7 +29,7 @@ export default function HomePage() {
     <div className="min-h-screen flex flex-col bg-canvas-parchment dark:bg-canvas-dark">
       <Header loggedMinutes={totalLoggedMinutes} />
 
-      <main className="flex-1 mx-auto w-full max-w-6xl px-4 sm:px-6 pt-6 pb-24 md:pb-12">
+      <main className="flex-1 mx-auto w-full max-w-6xl px-4 sm:px-6 pt-4 md:pt-6 pb-24 md:pb-12">
         {/* Responsive Split Workspace on Desktop (>768px) / Tabbed View on Mobile (<=768px) */}
         <div className="grid grid-cols-1 md:grid-cols-12 gap-6 lg:gap-8 items-start">
           {/* LEFT PANEL: Idea Vault (Zero-Friction Capture + Promote to Today) */}
