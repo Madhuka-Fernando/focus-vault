@@ -23,7 +23,7 @@ export function MobileNav({ activeTab, onSelectTab }: MobileNavProps) {
   return (
     <nav
       aria-label="Primary mobile navigation"
-      className="md:hidden fixed bottom-0 inset-x-0 z-30 h-[60px] frosted-bar border-t border-hairline dark:border-hairline-dark"
+      className="md:hidden fixed bottom-0 inset-x-0 z-30 h-[60px] frosted-bar border-t border-hairline-light dark:border-surface-dark-alt"
     >
       <div className="mx-auto grid h-full max-w-md grid-cols-3 items-center px-2">
         {TABS.map(({ id, label, Icon }) => {
@@ -36,8 +36,8 @@ export function MobileNav({ activeTab, onSelectTab }: MobileNavProps) {
               aria-current={isActive ? "page" : undefined}
               className={`flex flex-col items-center justify-center gap-1 py-1 rounded-md active:scale-95 transition-transform duration-150 ${
                 isActive
-                  ? "text-primary dark:text-primary-on-dark font-semibold"
-                  : "text-ink-muted-48 dark:text-body-muted font-normal"
+                  ? "text-accent-green-border dark:text-accent-green font-semibold"
+                  : "text-ink-subtle dark:text-text-silver font-normal"
               }`}
             >
               <Icon size={22} strokeWidth={isActive ? 2.1 : 1.75} />

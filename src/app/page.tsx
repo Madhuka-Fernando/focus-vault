@@ -26,7 +26,7 @@ export default function HomePage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-canvas-parchment dark:bg-surface-dark-canvas">
+    <div className="min-h-screen flex flex-col bg-canvas-parchment dark:bg-canvas-dark">
       <Header loggedMinutes={totalLoggedMinutes} />
 
       <main className="flex-1 mx-auto w-full max-w-6xl px-4 sm:px-6 pt-6 pb-24 md:pb-12">
@@ -62,11 +62,11 @@ export default function HomePage() {
             <div className="h-5 flex items-center px-1 mb-2.5">
               <span className="section-kicker">CONSISTENCY & REFLECTION</span>
             </div>
-            <div className="rounded-lg bg-canvas dark:bg-surface-tile-1 border border-hairline dark:border-hairline-dark px-[24px] py-[20px]">
-              <p className="text-body-strong font-semibold text-ink dark:text-body-on-dark mb-1">
+            <div className="rounded-lg bg-canvas-light dark:bg-surface-dark-card border border-hairline-light dark:border-surface-dark-alt px-[24px] py-[20px]">
+              <p className="text-body-strong font-semibold text-ink-light dark:text-text-base-dark mb-1">
                 12-Week Activity Grid & Evening Check-In
               </p>
-              <p className="text-body font-normal text-ink-muted-80 dark:text-body-muted">
+              <p className="text-body font-normal text-ink-light-muted dark:text-text-near-white">
                 Calm consistency tracking without streak-reset guilt arrives in
                 Milestone 5.
               </p>

@@ -36,26 +36,26 @@ export function CapacityBar({
       title={tooltip}
       className={`flex items-center gap-2.5 h-8 px-3 rounded-pill border transition-colors duration-200 ${
         isOverCapacity
-          ? "bg-warning-tint border-warning-amber/35"
-          : "bg-canvas dark:bg-surface-tile-1 border-hairline dark:border-hairline-dark"
+          ? "bg-warning-orange-tint border-warning-orange/30"
+          : "bg-canvas-light dark:bg-surface-dark-mid border-hairline-light dark:border-border-dark"
       }`}
     >
       <span
         className={`text-pill-label font-semibold tabular-nums leading-none transition-colors duration-200 ${
           isOverCapacity
-            ? "text-warning-amber"
-            : "text-ink dark:text-body-on-dark"
+            ? "text-warning-orange"
+            : "text-ink-light dark:text-text-base-dark"
         }`}
       >
         {formatHours(safeLogged)} / {capacityHoursLabel}
       </span>
 
-      <div className="w-12 sm:w-16 h-[4px] rounded-pill bg-surface-pearl dark:bg-surface-tile-2 overflow-hidden">
+      <div className="w-12 sm:w-16 h-[4px] rounded-pill bg-surface-pearl dark:bg-surface-dark-alt overflow-hidden">
         <div
           className={`h-full rounded-pill transition-all duration-300 ${
             isOverCapacity
-              ? "bg-warning-amber"
-              : "bg-primary dark:bg-primary-on-dark"
+              ? "bg-warning-orange"
+              : "bg-accent-green-border dark:bg-accent-green"
           }`}
           style={{ width: `${ratio * 100}%` }}
         />

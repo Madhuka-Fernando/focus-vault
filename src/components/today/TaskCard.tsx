@@ -180,10 +180,10 @@ export function TaskCard({
 
   return (
     <div
-      className={`group transition-opacity duration-200 ${
+      className={`group transition-all duration-200 ${
         isMain
-          ? "rounded-lg bg-canvas dark:bg-surface-tile-1 border border-hairline dark:border-hairline-dark px-[24px] py-[20px]"
-          : "rounded-md bg-surface-pearl dark:bg-surface-tile-2 border border-hairline dark:border-hairline-dark px-[16px] py-[12px]"
+          ? "rounded-lg bg-canvas-light dark:bg-surface-dark-card border border-hairline-light dark:border-surface-dark-alt dark:hover:border-border-dark px-[24px] py-[20px]"
+          : "rounded-md bg-surface-pearl dark:bg-surface-dark-card border border-hairline-light dark:border-surface-dark-alt dark:hover:border-border-dark px-[16px] py-[12px]"
       } ${task.completed ? "opacity-[0.55]" : "opacity-100"}`}
     >
       {/* ROW 1: Checkbox + 17px Title + Secondary Actions */}
@@ -202,28 +202,28 @@ export function TaskCard({
             aria-label="Edit task title"
             className={`${
               isMain
-                ? "h-[38px] bg-surface-pearl dark:bg-surface-tile-2"
-                : "h-[36px] bg-canvas dark:bg-surface-tile-1"
-            } flex-1 min-w-0 rounded-pill border border-hairline dark:border-hairline-dark px-3.5 text-body font-normal text-ink dark:text-body-on-dark focus:outline focus:outline-2 focus:-outline-offset-1 focus:outline-primary-focus`}
+                ? "h-[38px] bg-surface-pearl dark:bg-surface-dark-mid"
+                : "h-[36px] bg-canvas-light dark:bg-surface-dark-mid"
+            } flex-1 min-w-0 rounded-pill border border-hairline-light dark:border-border-dark px-3.5 text-body font-normal text-ink-light dark:text-text-base-dark focus:outline-none focus:border-accent-green-border dark:focus:border-accent-green-border focus:ring-[0.5px] focus:ring-accent-green-border`}
           />
           <button
             type="button"
             onClick={() => void commitEdit()}
             aria-label="Save task title"
             title="Save (Enter)"
-            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary dark:bg-primary-on-dark text-on-primary dark:text-surface-dark-canvas active:scale-95 transition-transform duration-150"
+            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent-green text-on-accent-green active:scale-95 transition-transform duration-150"
           >
-            <Check size={15} strokeWidth={2.2} />
+            <Check size={15} strokeWidth={2.3} />
           </button>
           <button
             type="button"
             onClick={cancelEditing}
             aria-label="Cancel editing task"
             title="Cancel (Esc)"
-            className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-hairline dark:border-hairline-dark text-ink-muted-80 dark:text-body-muted hover:text-ink dark:hover:text-body-on-dark active:scale-95 transition-transform duration-150 ${
+            className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-hairline-light dark:border-border-dark text-ink-light-muted dark:text-text-near-white hover:text-ink-light dark:hover:text-text-base-dark active:scale-95 transition-all duration-150 ${
               isMain
-                ? "bg-surface-pearl dark:bg-surface-tile-2"
-                : "bg-canvas dark:bg-surface-tile-1"
+                ? "bg-surface-pearl dark:bg-surface-dark-mid"
+                : "bg-canvas-light dark:bg-surface-dark-mid"
             }`}
           >
             <X size={15} strokeWidth={2} />
@@ -250,16 +250,16 @@ export function TaskCard({
                   isMain ? "h-[22px] w-[22px]" : "h-[20px] w-[20px]"
                 } items-center justify-center rounded-full active:scale-95 transition-all duration-150 ${
                   task.completed
-                    ? "bg-primary dark:bg-primary-on-dark border border-primary dark:border-primary-on-dark text-on-primary dark:text-surface-dark-canvas"
-                    : `border-[1.5px] border-ink-muted-48/65 dark:border-body-muted/65 hover:border-primary dark:hover:border-primary-on-dark ${
+                    ? "bg-accent-green-border border border-accent-green-border text-white dark:bg-accent-green dark:border-accent-green dark:text-on-accent-green"
+                    : `border-[1.5px] border-ink-subtle/65 dark:border-border-dark-muted hover:border-accent-green-border dark:hover:border-accent-green ${
                         isMain
                           ? "bg-transparent"
-                          : "bg-canvas dark:bg-surface-tile-1"
+                          : "bg-canvas-light dark:bg-surface-dark-mid"
                       }`
                 }`}
               >
                 {task.completed && (
-                  <Check size={isMain ? 13 : 12} strokeWidth={2.5} />
+                  <Check size={isMain ? 13 : 12} strokeWidth={2.6} />
                 )}
               </button>
             </span>
@@ -274,8 +274,10 @@ export function TaskCard({
                   : "text-body font-normal"
               } ${
                 task.completed
-                  ? "line-through decoration-ink-muted-48 dark:decoration-body-muted text-ink-muted-80 dark:text-body-muted"
-                  : "text-ink dark:text-body-on-dark"
+                  ? "line-through decoration-ink-subtle dark:decoration-text-silver text-ink-light-muted dark:text-text-silver"
+                  : isMain
+                  ? "text-ink-light dark:text-text-emphasis-dark"
+                  : "text-ink-light dark:text-text-base-dark"
               }`}
             >
               {task.title}
@@ -295,7 +297,7 @@ export function TaskCard({
                   onClick={() => void onDemoteToAdditional(task.id)}
                   aria-label={`Move "${task.title}" to Additional tasks`}
                   title="Move to Additional / Up Next"
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-full text-ink-muted-48 hover:text-ink dark:text-body-muted dark:hover:text-body-on-dark hover:bg-surface-pearl dark:hover:bg-surface-tile-2 active:scale-95 transition-transform duration-150"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-full text-ink-subtle dark:text-text-silver hover:text-ink-light dark:hover:text-text-base-dark hover:bg-surface-pearl dark:hover:bg-surface-dark-elevated active:scale-95 transition-all duration-150"
                 >
                   <ArrowDown size={15} strokeWidth={1.9} />
                 </button>
@@ -306,11 +308,11 @@ export function TaskCard({
                 onClick={startEditing}
                 aria-label={`Edit "${task.title}"`}
                 title="Edit task"
-                className={`inline-flex h-8 w-8 items-center justify-center rounded-full text-ink-muted-48 hover:text-ink dark:text-body-muted dark:hover:text-body-on-dark ${
+                className={`inline-flex h-8 w-8 items-center justify-center rounded-full text-ink-subtle dark:text-text-silver hover:text-ink-light dark:hover:text-text-base-dark ${
                   isMain
-                    ? "hover:bg-surface-pearl dark:hover:bg-surface-tile-2"
-                    : "hover:bg-canvas dark:hover:bg-surface-tile-1"
-                } active:scale-95 transition-transform duration-150`}
+                    ? "hover:bg-surface-pearl dark:hover:bg-surface-dark-elevated"
+                    : "hover:bg-canvas-light dark:hover:bg-surface-dark-elevated"
+                } active:scale-95 transition-all duration-150`}
               >
                 <Pencil size={isMain ? 14 : 13} strokeWidth={1.9} />
               </button>
@@ -320,11 +322,11 @@ export function TaskCard({
                 onClick={() => void onReturnToVault(task.id)}
                 aria-label={`Return "${task.title}" to Idea Vault`}
                 title="Return to Idea Vault"
-                className={`inline-flex h-8 w-8 items-center justify-center rounded-full text-ink-muted-48 hover:text-ink dark:text-body-muted dark:hover:text-body-on-dark ${
+                className={`inline-flex h-8 w-8 items-center justify-center rounded-full text-ink-subtle dark:text-text-silver hover:text-ink-light dark:hover:text-text-base-dark ${
                   isMain
-                    ? "hover:bg-surface-pearl dark:hover:bg-surface-tile-2"
-                    : "hover:bg-canvas dark:hover:bg-surface-tile-1"
-                } active:scale-95 transition-transform duration-150`}
+                    ? "hover:bg-surface-pearl dark:hover:bg-surface-dark-elevated"
+                    : "hover:bg-canvas-light dark:hover:bg-surface-dark-elevated"
+                } active:scale-95 transition-all duration-150`}
               >
                 <CornerUpLeft size={isMain ? 14 : 13} strokeWidth={1.9} />
               </button>
@@ -334,11 +336,7 @@ export function TaskCard({
                 onClick={() => void onDelete(task.id)}
                 aria-label={`Delete "${task.title}"`}
                 title="Delete task"
-                className={`inline-flex h-8 w-8 items-center justify-center rounded-full text-ink-muted-48 hover:text-ink dark:text-body-muted dark:hover:text-body-on-dark ${
-                  isMain
-                    ? "hover:bg-surface-pearl dark:hover:bg-surface-tile-2"
-                    : "hover:bg-canvas dark:hover:bg-surface-tile-1"
-                } active:scale-95 transition-transform duration-150`}
+                className="inline-flex h-8 w-8 items-center justify-center rounded-full text-ink-subtle dark:text-text-silver hover:text-negative-red dark:hover:text-negative-red hover:bg-negative-red-tint dark:hover:bg-negative-red-tint active:scale-95 transition-all duration-150"
               >
                 <Trash2 size={isMain ? 14 : 13} strokeWidth={1.9} />
               </button>
@@ -356,7 +354,7 @@ export function TaskCard({
                 title={
                   hasOpenMainSlot ? "Move into Main 3" : "Swap into Main 3"
                 }
-                className="ml-0.5 inline-flex h-8 w-8 items-center justify-center rounded-full bg-canvas dark:bg-surface-tile-1 border border-hairline dark:border-hairline-dark text-ink-muted-80 dark:text-body-on-dark hover:text-primary dark:hover:text-primary-on-dark hover:bg-primary-tint active:scale-95 transition-transform duration-150"
+                className="ml-0.5 inline-flex h-8 w-8 items-center justify-center rounded-full bg-canvas-light dark:bg-surface-dark-mid border border-hairline-light dark:border-border-dark text-ink-light-muted dark:text-text-near-white hover:text-accent-blue dark:hover:text-accent-blue hover:bg-accent-blue-tint dark:hover:bg-accent-blue-tint active:scale-95 transition-all duration-150"
               >
                 <ArrowUp size={15} strokeWidth={2} />
               </button>
@@ -365,15 +363,15 @@ export function TaskCard({
         </div>
       )}
 
-      {/* GENTLE CALM NUDGE WHEN SNOOZE COUNT >= 3 */}
+      {/* GENTLE CALM NUDGE WHEN SNOOZE COUNT >= 3 (design.md v3.0.0: #ffa42b + rgba(255, 164, 43, 0.14) tint) */}
       {!isEditing && showSnoozeNudge && (
         <div className={`${contentIndentClass} mt-2.5`}>
-          <div className="rounded-sm bg-warning-tint border border-warning-amber/25 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2 text-fine-print font-normal text-ink-muted-80 dark:text-body-on-dark">
+          <div className="rounded-sm bg-warning-orange-tint border border-warning-orange/30 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2 text-fine-print font-normal text-ink-light dark:text-warning-orange">
               <Sparkles
                 size={13}
                 strokeWidth={2}
-                className="shrink-0 text-warning-amber"
+                className="shrink-0 text-warning-orange"
               />
               <span>
                 Moved {task.snoozeCount} times — try breaking it into smaller
@@ -384,7 +382,7 @@ export function TaskCard({
               <button
                 type="button"
                 onClick={openAndFocusSubtasks}
-                className="inline-flex items-center rounded-pill bg-canvas dark:bg-surface-tile-1 border border-warning-amber/30 px-2.5 py-1 text-fine-print font-semibold text-warning-amber active:scale-95 transition-transform duration-150"
+                className="inline-flex items-center rounded-pill bg-canvas-light dark:bg-surface-dark-mid border border-warning-orange/35 px-2.5 py-1 text-fine-print font-semibold text-warning-orange active:scale-95 transition-transform duration-150"
               >
                 Break into steps
               </button>
@@ -408,12 +406,12 @@ export function TaskCard({
                   type="button"
                   onClick={() => void handleEffortClick(minutes)}
                   aria-label={`Log ${label} on "${task.title}"`}
-                  className={`inline-flex items-center rounded-pill px-[11px] py-[5px] text-pill-label font-semibold tabular-nums leading-none active:scale-95 transition-all duration-150 ${
+                  className={`inline-flex items-center rounded-pill border px-[11px] py-[5px] text-pill-label font-semibold tabular-nums leading-none active:scale-95 transition-all duration-150 ${
                     isFlashed
-                      ? "bg-primary-tint text-primary dark:text-primary-on-dark"
+                      ? "bg-accent-green-tint-light dark:bg-accent-green-tint-dark border-accent-green-border/40 dark:border-accent-green/40 text-accent-green-border dark:text-accent-green"
                       : isMain
-                      ? "bg-surface-pearl dark:bg-surface-tile-2 text-ink-muted-80 dark:text-body-on-dark hover:bg-primary-tint hover:text-primary dark:hover:text-primary-on-dark"
-                      : "bg-canvas dark:bg-surface-tile-1 border border-hairline dark:border-hairline-dark text-ink-muted-80 dark:text-body-on-dark hover:bg-primary-tint hover:text-primary dark:hover:text-primary-on-dark"
+                      ? "bg-surface-pearl dark:bg-surface-dark-mid border-hairline-light dark:border-border-dark text-ink-light dark:text-text-near-white hover:bg-canvas-light dark:hover:bg-surface-dark-elevated dark:hover:text-text-base-dark"
+                      : "bg-canvas-light dark:bg-surface-dark-mid border-hairline-light dark:border-border-dark text-ink-light dark:text-text-near-white hover:bg-surface-pearl dark:hover:bg-surface-dark-elevated dark:hover:text-text-base-dark"
                   }`}
                 >
                   {label}
@@ -425,7 +423,7 @@ export function TaskCard({
               <div className="inline-flex items-center gap-1 ml-0.5">
                 <span
                   title="Time logged on this task"
-                  className="inline-flex items-center rounded-pill bg-primary-tint px-2.5 py-[5px] text-pill-label font-semibold text-primary dark:text-primary-on-dark tabular-nums leading-none"
+                  className="inline-flex items-center rounded-pill bg-accent-green-tint-light dark:bg-accent-green-tint-dark border border-accent-green-border/30 dark:border-accent-green/30 px-2.5 py-[5px] text-pill-label font-semibold text-accent-green-border dark:text-accent-green tabular-nums leading-none"
                 >
                   {formatLoggedDuration(task.loggedMinutes)}
                 </span>
@@ -442,10 +440,10 @@ export function TaskCard({
                       ? `Undo +${lastEffortStep}m`
                       : "Reset logged time to 0m"
                   }
-                  className={`inline-flex items-center gap-1 rounded-pill px-2 py-[5px] text-fine-print font-normal text-ink-muted-48 hover:text-ink dark:text-body-muted dark:hover:text-body-on-dark ${
+                  className={`inline-flex items-center gap-1 rounded-pill px-2 py-[5px] text-fine-print font-normal text-ink-subtle dark:text-text-silver hover:text-ink-light dark:hover:text-text-base-dark ${
                     isMain
-                      ? "hover:bg-surface-pearl dark:hover:bg-surface-tile-2"
-                      : "hover:bg-canvas dark:hover:bg-surface-tile-1"
+                      ? "hover:bg-surface-pearl dark:hover:bg-surface-dark-elevated"
+                      : "hover:bg-canvas-light dark:hover:bg-surface-dark-elevated"
                   } active:scale-95 transition-all duration-150 tabular-nums leading-none`}
                 >
                   <RotateCcw size={11} strokeWidth={2} />
@@ -474,12 +472,12 @@ export function TaskCard({
               aria-label={`Toggle micro-steps for "${task.title}"`}
               className={`inline-flex items-center gap-1 rounded-pill px-[11px] py-[5px] border text-pill-label font-semibold tabular-nums leading-none active:scale-95 transition-all duration-150 ${
                 subtasks.length > 0 || isSubtasksOpen
-                  ? "border-primary/30 bg-primary-tint text-primary dark:text-primary-on-dark"
-                  : `border-hairline dark:border-hairline-dark text-ink-muted-80 dark:text-body-muted hover:text-ink dark:hover:text-body-on-dark ${
+                  ? "border-accent-green-border/40 dark:border-accent-green/40 bg-accent-green-tint-light dark:bg-accent-green-tint-dark text-accent-green-border dark:text-accent-green"
+                  : `${
                       isMain
-                        ? "hover:bg-surface-pearl dark:hover:bg-surface-tile-2"
-                        : "hover:bg-canvas dark:hover:bg-surface-tile-1"
-                    }`
+                        ? "bg-surface-pearl hover:bg-canvas-light"
+                        : "bg-canvas-light hover:bg-surface-pearl"
+                    } dark:bg-surface-dark-mid dark:hover:bg-surface-dark-elevated border-hairline-light dark:border-border-dark text-ink-light dark:text-text-near-white dark:hover:text-text-base-dark`
               }`}
             >
               <ListChecks size={13} strokeWidth={2} />
@@ -496,11 +494,11 @@ export function TaskCard({
                 onClick={() => void onSnoozeToTomorrow(task)}
                 aria-label={`Move "${task.title}" to tomorrow`}
                 title="Guilt-free snooze to tomorrow"
-                className={`inline-flex items-center gap-1 rounded-pill px-[12px] py-[5px] border border-hairline dark:border-hairline-dark text-pill-label font-normal text-ink-muted-80 dark:text-body-muted hover:text-ink dark:hover:text-body-on-dark ${
+                className={`inline-flex items-center gap-1 rounded-pill px-[12px] py-[5px] border border-hairline-light dark:border-border-dark text-pill-label font-semibold leading-none text-ink-light dark:text-text-near-white ${
                   isMain
-                    ? "hover:bg-surface-pearl dark:hover:bg-surface-tile-2"
-                    : "hover:bg-canvas dark:hover:bg-surface-tile-1"
-                } active:scale-95 transition-all duration-150 leading-none`}
+                    ? "bg-surface-pearl hover:bg-canvas-light"
+                    : "bg-canvas-light hover:bg-surface-pearl"
+                } dark:bg-surface-dark-mid dark:hover:bg-surface-dark-elevated dark:hover:text-text-base-dark active:scale-95 transition-all duration-150`}
               >
                 <CalendarArrowUp size={13} strokeWidth={1.9} />
                 <span>Move to Tomorrow</span>
@@ -513,7 +511,7 @@ export function TaskCard({
       {/* EXPANDABLE MICRO-TASK BREAKDOWN (15-min sub-steps) */}
       {!isEditing && isSubtasksOpen && (
         <div
-          className={`${contentIndentClass} mt-3 pt-3 border-t border-hairline dark:border-hairline-dark`}
+          className={`${contentIndentClass} mt-3 pt-3 border-t border-hairline-light dark:border-surface-dark-alt`}
         >
           {subtasks.length > 0 && (
             <ul role="list" className="space-y-1 mb-2.5">
@@ -522,8 +520,8 @@ export function TaskCard({
                   key={sub.id}
                   className={`group/sub flex items-center justify-between gap-2 rounded-xs px-2 py-1 ${
                     isMain
-                      ? "hover:bg-surface-pearl dark:hover:bg-surface-tile-2"
-                      : "hover:bg-canvas dark:hover:bg-surface-tile-1"
+                      ? "hover:bg-surface-pearl dark:hover:bg-surface-dark-elevated"
+                      : "hover:bg-canvas-light dark:hover:bg-surface-dark-elevated"
                   } transition-colors duration-150`}
                 >
                   <div className="flex items-center gap-2.5 flex-1 min-w-0">
@@ -537,17 +535,17 @@ export function TaskCard({
                       onClick={() => void onToggleSubTask(task.id, sub.id)}
                       className={`inline-flex h-[17px] w-[17px] shrink-0 items-center justify-center rounded-full active:scale-95 transition-all duration-150 ${
                         sub.completed
-                          ? "bg-primary dark:bg-primary-on-dark border border-primary dark:border-primary-on-dark text-on-primary dark:text-surface-dark-canvas"
-                          : "border-[1.5px] border-ink-muted-48/65 dark:border-body-muted/65 hover:border-primary dark:hover:border-primary-on-dark bg-transparent"
+                          ? "bg-accent-green-border border border-accent-green-border text-white dark:bg-accent-green dark:border-accent-green dark:text-on-accent-green"
+                          : "border-[1.5px] border-ink-subtle/65 dark:border-border-dark-muted hover:border-accent-green-border dark:hover:border-accent-green bg-transparent"
                       }`}
                     >
-                      {sub.completed && <Check size={10} strokeWidth={2.6} />}
+                      {sub.completed && <Check size={10} strokeWidth={2.7} />}
                     </button>
                     <span
                       className={`text-caption font-normal break-words ${
                         sub.completed
-                          ? "line-through text-ink-muted-48 dark:text-body-muted"
-                          : "text-ink dark:text-body-on-dark"
+                          ? "line-through text-ink-subtle dark:text-text-silver"
+                          : "text-ink-light dark:text-text-base-dark"
                       }`}
                     >
                       {sub.title}
@@ -559,7 +557,7 @@ export function TaskCard({
                     onClick={() => void onDeleteSubTask(task.id, sub.id)}
                     aria-label={`Remove step "${sub.title}"`}
                     title="Remove step"
-                    className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-ink-muted-48 hover:text-ink dark:text-body-muted dark:hover:text-body-on-dark opacity-100 md:opacity-0 md:group-hover/sub:opacity-100 focus:opacity-100 active:scale-95 transition-all duration-150"
+                    className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-ink-subtle dark:text-text-silver hover:text-negative-red dark:hover:text-negative-red hover:bg-negative-red-tint opacity-100 md:opacity-0 md:group-hover/sub:opacity-100 focus:opacity-100 active:scale-95 transition-all duration-150"
                   >
                     <X size={13} strokeWidth={2} />
                   </button>
@@ -586,19 +584,19 @@ export function TaskCard({
               }}
               placeholder="Add a 15-min micro-step and press Enter..."
               aria-label="Add a 15-minute micro-step"
-              className={`h-[34px] flex-1 min-w-0 rounded-pill border border-hairline dark:border-hairline-dark px-3.5 text-caption font-normal text-ink dark:text-body-on-dark placeholder:text-ink-muted-48 dark:placeholder:text-body-muted focus:outline focus:outline-2 focus:-outline-offset-1 focus:outline-primary-focus ${
+              className={`h-[34px] flex-1 min-w-0 rounded-pill border border-hairline-light dark:border-border-dark px-3.5 text-caption font-normal text-ink-light dark:text-text-base-dark placeholder:text-ink-subtle dark:placeholder:text-text-silver focus:outline-none focus:border-accent-green-border dark:focus:border-accent-green-border ${
                 isMain
-                  ? "bg-surface-pearl dark:bg-surface-tile-2"
-                  : "bg-canvas dark:bg-surface-tile-1"
+                  ? "bg-surface-pearl dark:bg-surface-dark-mid"
+                  : "bg-canvas-light dark:bg-surface-dark-mid"
               }`}
             />
             {subtaskDraft.trim().length > 0 && (
               <button
                 type="submit"
                 aria-label="Add micro-step"
-                className="inline-flex h-[34px] items-center gap-1 px-3 rounded-pill bg-primary dark:bg-primary-on-dark text-pill-label font-semibold text-on-primary dark:text-surface-dark-canvas active:scale-95 transition-transform duration-150"
+                className="inline-flex h-[34px] items-center gap-1 px-3 rounded-pill bg-accent-green text-pill-label font-semibold text-on-accent-green active:scale-95 transition-transform duration-150"
               >
-                <Plus size={13} strokeWidth={2.2} />
+                <Plus size={13} strokeWidth={2.3} />
                 <span>Add</span>
               </button>
             )}

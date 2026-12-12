@@ -163,12 +163,12 @@ export function TodayBoard({ date }: TodayBoardProps) {
 
   return (
     <div className="space-y-6">
-      {/* YESTERDAY'S UNFINISHED TASKS CALM ROLLOVER BANNER (No Red "Overdue" Guilt) */}
+      {/* YESTERDAY'S UNFINISHED TASKS CALM ROLLOVER BANNER (design.md v3.0.0: #ffa42b + rgba(255, 164, 43, 0.14) tint) */}
       {pastUnfinishedTasks.length > 0 && (
         <div
           role="region"
           aria-label="Unfinished tasks rollover"
-          className="rounded-lg bg-canvas dark:bg-surface-tile-1 border border-hairline dark:border-hairline-dark px-[24px] py-[18px]"
+          className="rounded-lg bg-warning-orange-tint border border-warning-orange/30 px-[24px] py-[18px]"
         >
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3.5">
             <div className="min-w-0">
@@ -176,15 +176,15 @@ export function TodayBoard({ date }: TodayBoardProps) {
                 <Sun
                   size={16}
                   strokeWidth={2}
-                  className="shrink-0 text-primary dark:text-primary-on-dark"
+                  className="shrink-0 text-warning-orange"
                 />
-                <p className="text-body-strong font-semibold text-ink dark:text-body-on-dark">
+                <p className="text-body-strong font-semibold text-ink-light dark:text-warning-orange">
                   You have {pastUnfinishedTasks.length} unfinished{" "}
                   {pastUnfinishedTasks.length === 1 ? "task" : "tasks"} from{" "}
                   {isAllFromYesterday ? "yesterday" : "earlier days"}
                 </p>
               </div>
-              <p className="mt-1 pl-6 text-caption font-normal text-ink-muted-80 dark:text-body-muted truncate">
+              <p className="mt-1 pl-6 text-caption font-normal text-ink-light-muted dark:text-text-near-white truncate">
                 {pastUnfinishedTasks.map((t) => t.title).join(" · ")}
               </p>
             </div>
@@ -193,16 +193,16 @@ export function TodayBoard({ date }: TodayBoardProps) {
               <button
                 type="button"
                 onClick={() => void handleMoveYesterdayToToday()}
-                className="inline-flex h-9 items-center gap-1.5 px-3.5 rounded-pill bg-primary dark:bg-primary-on-dark text-pill-label font-semibold text-on-primary dark:text-surface-dark-canvas active:scale-95 transition-transform duration-150"
+                className="inline-flex h-9 items-center gap-1.5 px-3.5 rounded-pill bg-accent-green text-pill-label font-semibold text-on-accent-green active:scale-95 transition-transform duration-150"
               >
-                <ArrowRight size={13} strokeWidth={2.2} />
+                <ArrowRight size={13} strokeWidth={2.3} />
                 <span className="leading-none">Move to Today</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => void handleReturnYesterdayToVault()}
-                className="inline-flex h-9 items-center gap-1.5 px-3.5 rounded-pill bg-surface-pearl dark:bg-surface-tile-2 border border-hairline dark:border-hairline-dark text-pill-label font-semibold text-ink-muted-80 dark:text-body-on-dark hover:bg-canvas dark:hover:bg-surface-tile-1 active:scale-95 transition-transform duration-150"
+                className="inline-flex h-9 items-center gap-1.5 px-3.5 rounded-pill bg-canvas-light dark:bg-surface-dark-mid border border-hairline-light dark:border-border-dark text-pill-label font-semibold text-ink-light dark:text-text-near-white hover:bg-surface-pearl dark:hover:bg-surface-dark-elevated dark:hover:text-text-base-dark active:scale-95 transition-all duration-150"
               >
                 <CornerUpLeft size={13} strokeWidth={2} />
                 <span className="leading-none">Return to Vault</span>
@@ -216,16 +216,16 @@ export function TodayBoard({ date }: TodayBoardProps) {
       {snoozeFeedback && (
         <div
           role="status"
-          className="rounded-pill bg-surface-pearl dark:bg-surface-tile-1 border border-hairline dark:border-hairline-dark px-4 py-2 flex items-center justify-between gap-3"
+          className="rounded-pill bg-surface-pearl dark:bg-surface-dark-mid border border-hairline-light dark:border-border-dark px-4 py-2 flex items-center justify-between gap-3"
         >
-          <span className="text-caption font-normal text-ink-muted-80 dark:text-body-on-dark truncate">
+          <span className="text-caption font-normal text-ink-light-muted dark:text-text-near-white truncate">
             Moved &ldquo;{snoozeFeedback.title}&rdquo; to tomorrow.
           </span>
           <div className="flex items-center gap-1.5 shrink-0">
             <button
               type="button"
               onClick={() => void handleUndoSnooze()}
-              className="inline-flex items-center gap-1 rounded-pill bg-canvas dark:bg-surface-tile-2 border border-hairline dark:border-hairline-dark px-3 py-1 text-pill-label font-semibold text-primary dark:text-primary-on-dark active:scale-95 transition-transform duration-150"
+              className="inline-flex items-center gap-1 rounded-pill bg-canvas-light dark:bg-surface-dark-elevated border border-hairline-light dark:border-border-dark px-3 py-1 text-pill-label font-semibold text-accent-green-border dark:text-accent-green active:scale-95 transition-all duration-150"
             >
               <RotateCcw size={12} strokeWidth={2.1} />
               <span>Undo</span>
@@ -234,7 +234,7 @@ export function TodayBoard({ date }: TodayBoardProps) {
               type="button"
               onClick={() => setSnoozeFeedback(null)}
               aria-label="Dismiss notice"
-              className="inline-flex h-6 w-6 items-center justify-center rounded-full text-ink-muted-48 hover:text-ink dark:text-body-muted dark:hover:text-body-on-dark active:scale-95 transition-transform duration-150"
+              className="inline-flex h-6 w-6 items-center justify-center rounded-full text-ink-subtle dark:text-text-silver hover:text-ink-light dark:hover:text-text-base-dark active:scale-95 transition-all duration-150"
             >
               <X size={13} strokeWidth={2} />
             </button>
@@ -246,7 +246,7 @@ export function TodayBoard({ date }: TodayBoardProps) {
       <div>
         <div className="h-5 flex items-center justify-between px-1 mb-2.5">
           <span className="section-kicker">MAIN 3 PRIORITIES</span>
-          <span className="text-fine-print font-normal text-ink-muted-48 dark:text-body-muted tabular-nums leading-none">
+          <span className="text-fine-print font-normal text-ink-subtle dark:text-text-silver tabular-nums leading-none">
             {mainTasks.length === 0
               ? "Soft Cap · Rule of 3"
               : `${completedMainCount} of ${mainTasks.length} completed`}
@@ -274,7 +274,7 @@ export function TodayBoard({ date }: TodayBoardProps) {
             />
           ))}
 
-          {/* Remaining Dashed Empty Slots when < 3 Main Tasks */}
+          {/* Remaining Dashed Empty Slots when < 3 Main Tasks (design.md v3.0.0: 1px dashed #7c7c7c on dark) */}
           {Array.from({ length: openSlotsCount }).map((_, idx) => {
             const slotNumber = mainTasks.length + idx + 1;
             const isSlotActive = activeEmptySlot === slotNumber;
@@ -284,7 +284,7 @@ export function TodayBoard({ date }: TodayBoardProps) {
                 <form
                   key={`empty-slot-${slotNumber}`}
                   onSubmit={(e) => void handleEmptySlotSubmit(e)}
-                  className="min-h-[66px] rounded-lg bg-canvas dark:bg-surface-tile-1 border border-hairline dark:border-hairline-dark px-[24px] py-[13px] flex items-center gap-2.5"
+                  className="min-h-[66px] rounded-lg bg-canvas-light dark:bg-surface-dark-card border border-hairline-light dark:border-surface-dark-alt px-[24px] py-[13px] flex items-center gap-2.5"
                 >
                   <input
                     ref={slotInputRef}
@@ -305,11 +305,11 @@ export function TodayBoard({ date }: TodayBoardProps) {
                     }}
                     placeholder={`Type Priority #${slotNumber} and press Enter...`}
                     aria-label={`Add Main Priority ${slotNumber}`}
-                    className="h-[38px] flex-1 min-w-0 rounded-pill bg-surface-pearl dark:bg-surface-tile-2 border border-hairline dark:border-hairline-dark px-4 text-body font-normal text-ink dark:text-body-on-dark placeholder:text-ink-muted-48 dark:placeholder:text-body-muted focus:outline focus:outline-2 focus:-outline-offset-1 focus:outline-primary-focus"
+                    className="h-[38px] flex-1 min-w-0 rounded-pill bg-surface-pearl dark:bg-surface-dark-mid border border-hairline-light dark:border-border-dark px-4 text-body font-normal text-ink-light dark:text-text-base-dark placeholder:text-ink-subtle dark:placeholder:text-text-silver focus:outline-none focus:border-accent-green-border dark:focus:border-accent-green-border focus:ring-[0.5px] focus:ring-accent-green-border"
                   />
                   <button
                     type="submit"
-                    className="inline-flex h-9 items-center px-4 rounded-pill bg-primary dark:bg-primary-on-dark text-pill-label font-semibold text-on-primary dark:text-surface-dark-canvas active:scale-95 transition-transform duration-150"
+                    className="inline-flex h-9 items-center px-4 rounded-pill bg-accent-green text-pill-label font-semibold text-on-accent-green active:scale-95 transition-transform duration-150"
                   >
                     Add
                   </button>
@@ -320,7 +320,7 @@ export function TodayBoard({ date }: TodayBoardProps) {
                       setActiveEmptySlot(null);
                     }}
                     aria-label="Cancel adding priority"
-                    className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-ink-muted-48 hover:text-ink dark:text-body-muted dark:hover:text-body-on-dark active:scale-95 transition-transform duration-150"
+                    className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-ink-subtle dark:text-text-silver hover:text-ink-light dark:hover:text-text-base-dark active:scale-95 transition-all duration-150"
                   >
                     <X size={15} strokeWidth={2} />
                   </button>
@@ -336,9 +336,9 @@ export function TodayBoard({ date }: TodayBoardProps) {
                   setSlotDraft("");
                   setActiveEmptySlot(slotNumber);
                 }}
-                className="w-full min-h-[66px] rounded-lg border border-dashed border-hairline-dashed dark:border-white/[0.14] px-[24px] py-[20px] flex items-center justify-center text-center hover:bg-surface-pearl/60 dark:hover:bg-surface-tile-1/40 active:scale-[0.99] transition-all duration-150"
+                className="w-full min-h-[66px] rounded-lg border border-dashed border-ink-subtle/45 dark:border-border-dark-muted px-[24px] py-[20px] flex items-center justify-center text-center hover:bg-surface-pearl/70 dark:hover:bg-surface-dark-card active:scale-[0.99] transition-all duration-150"
               >
-                <span className="text-caption font-normal text-ink-muted-48 dark:text-body-muted">
+                <span className="text-caption font-normal text-ink-subtle dark:text-text-silver">
                   + Pick a priority from Vault or type here
                 </span>
               </button>
@@ -352,12 +352,12 @@ export function TodayBoard({ date }: TodayBoardProps) {
             <button
               type="button"
               onClick={() => setIsAddingAdditional(true)}
-              className="inline-flex items-center gap-1.5 h-9 px-4 rounded-pill bg-surface-pearl dark:bg-surface-tile-1 border border-hairline dark:border-hairline-dark text-pill-label font-semibold text-ink-muted-80 dark:text-body-on-dark hover:bg-canvas dark:hover:bg-surface-tile-2 active:scale-95 transition-transform duration-150"
+              className="inline-flex items-center gap-1.5 h-9 px-4 rounded-pill bg-surface-pearl dark:bg-surface-dark-mid border border-hairline-light dark:border-border-dark text-pill-label font-semibold text-ink-light dark:text-text-near-white hover:bg-canvas-light dark:hover:bg-surface-dark-elevated dark:hover:text-text-base-dark active:scale-95 transition-all duration-150"
             >
               <Plus
                 size={14}
                 strokeWidth={2.2}
-                className="text-primary dark:text-primary-on-dark"
+                className="text-accent-green-border dark:text-accent-green"
               />
               <span className="leading-none">Add another task</span>
             </button>
@@ -370,7 +370,7 @@ export function TodayBoard({ date }: TodayBoardProps) {
         <div>
           <div className="h-5 flex items-center justify-between px-1 mb-2.5">
             <span className="section-kicker">ADDITIONAL / UP NEXT</span>
-            <span className="text-fine-print font-normal text-ink-muted-48 dark:text-body-muted tabular-nums leading-none">
+            <span className="text-fine-print font-normal text-ink-subtle dark:text-text-silver tabular-nums leading-none">
               {additionalTasks.length}{" "}
               {additionalTasks.length === 1 ? "task" : "tasks"}
             </span>
@@ -420,15 +420,15 @@ export function TodayBoard({ date }: TodayBoardProps) {
                   placeholder="Add an additional task and press Enter..."
                   aria-label="Add an additional task"
                   autoComplete="off"
-                  className="h-[44px] w-full rounded-pill bg-canvas dark:bg-surface-tile-1 border border-hairline dark:border-hairline-dark pl-[18px] pr-12 text-body font-normal text-ink dark:text-body-on-dark placeholder:text-ink-muted-48 dark:placeholder:text-body-muted focus:outline focus:outline-2 focus:-outline-offset-1 focus:outline-primary-focus"
+                  className="h-[44px] w-full rounded-pill bg-canvas-light dark:bg-surface-dark-mid border border-hairline-light dark:border-border-dark pl-[18px] pr-12 text-body font-normal text-ink-light dark:text-text-base-dark placeholder:text-ink-subtle dark:placeholder:text-text-silver focus:outline-none focus:border-accent-green-border dark:focus:border-accent-green-border focus:ring-[0.5px] focus:ring-accent-green-border"
                 />
                 {additionalDraft.trim().length > 0 && (
                   <button
                     type="submit"
                     aria-label="Save additional task"
-                    className="absolute right-1.5 top-1/2 -translate-y-1/2 inline-flex h-8 w-8 items-center justify-center rounded-full bg-primary dark:bg-primary-on-dark text-on-primary dark:text-surface-dark-canvas active:scale-95 transition-transform duration-150"
+                    className="absolute right-1.5 top-1/2 -translate-y-1/2 inline-flex h-8 w-8 items-center justify-center rounded-full bg-accent-green text-on-accent-green active:scale-95 transition-transform duration-150"
                   >
-                    <Plus size={16} strokeWidth={2.2} />
+                    <Plus size={16} strokeWidth={2.3} />
                   </button>
                 )}
               </div>
@@ -439,7 +439,7 @@ export function TodayBoard({ date }: TodayBoardProps) {
                   setIsAddingAdditional(false);
                 }}
                 aria-label="Close additional task input"
-                className="inline-flex h-9 items-center px-3.5 rounded-pill bg-surface-pearl dark:bg-surface-tile-1 border border-hairline dark:border-hairline-dark text-pill-label font-semibold text-ink-muted-80 dark:text-body-muted hover:text-ink dark:hover:text-body-on-dark active:scale-95 transition-transform duration-150"
+                className="inline-flex h-9 items-center px-3.5 rounded-pill bg-surface-pearl dark:bg-surface-dark-mid border border-hairline-light dark:border-border-dark text-pill-label font-semibold text-ink-light-muted dark:text-text-near-white hover:text-ink-light dark:hover:text-text-base-dark hover:bg-canvas-light dark:hover:bg-surface-dark-elevated active:scale-95 transition-all duration-150"
               >
                 Done
               </button>
@@ -449,12 +449,12 @@ export function TodayBoard({ date }: TodayBoardProps) {
               <button
                 type="button"
                 onClick={() => setIsAddingAdditional(true)}
-                className="inline-flex items-center gap-1.5 h-9 px-4 rounded-pill bg-surface-pearl dark:bg-surface-tile-1 border border-hairline dark:border-hairline-dark text-pill-label font-semibold text-ink-muted-80 dark:text-body-on-dark hover:bg-canvas dark:hover:bg-surface-tile-2 active:scale-95 transition-transform duration-150"
+                className="inline-flex items-center gap-1.5 h-9 px-4 rounded-pill bg-surface-pearl dark:bg-surface-dark-mid border border-hairline-light dark:border-border-dark text-pill-label font-semibold text-ink-light dark:text-text-near-white hover:bg-canvas-light dark:hover:bg-surface-dark-elevated dark:hover:text-text-base-dark active:scale-95 transition-all duration-150"
               >
                 <Plus
                   size={14}
                   strokeWidth={2.2}
-                  className="text-primary dark:text-primary-on-dark"
+                  className="text-accent-green-border dark:text-accent-green"
                 />
                 <span className="leading-none">Add another task</span>
               </button>

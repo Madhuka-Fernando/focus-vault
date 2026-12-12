@@ -24,8 +24,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#faf9f6" },
-    { media: "(prefers-color-scheme: dark)", color: "#0f172a" },
+    { media: "(prefers-color-scheme: light)", color: "#f5f5f7" },
+    { media: "(prefers-color-scheme: dark)", color: "#121212" },
   ],
   width: "device-width",
   initialScale: 1,
@@ -55,7 +55,7 @@ export default function RootLayout({
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
-      <body className="min-h-screen bg-canvas-parchment dark:bg-surface-dark-canvas text-ink dark:text-body-on-dark antialiased selection:bg-primary-tint">
+      <body className="min-h-screen bg-canvas-parchment dark:bg-canvas-dark text-ink-light dark:text-text-base-dark antialiased selection:bg-accent-green-tint-light dark:selection:bg-accent-green-tint-dark">
         <ThemeProvider>{children}</ThemeProvider>
       </body>
     </html>
