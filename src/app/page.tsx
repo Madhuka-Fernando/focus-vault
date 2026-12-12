@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { Header } from "@/components/layout/Header";
 import { MobileNav } from "@/components/layout/MobileNav";
 import { BackupModal } from "@/components/settings/BackupModal";
@@ -10,9 +11,14 @@ import { TodayBoard } from "@/components/today/TodayBoard";
 import { IdeaVault } from "@/components/vault/IdeaVault";
 import { promoteIdeaToToday, useDailyTasks } from "@/db/hooks";
 import { getTodayDateString } from "@/utils/dateUtils";
+import {
+  enterMiniBarWindow,
+  restoreFullWorkspaceWindow,
+} from "@/utils/tauriWindow";
 import type { Idea, MobileTab } from "@/types";
 
 export default function HomePage() {
+  const router = useRouter();
   const [activeTab, setActiveTab] = useState<MobileTab>("today");
   const [todayKey, setTodayKey] = useState<string>("");
   const [isCheckInOpen, setIsCheckInOpen] = useState(false);
@@ -20,6 +26,8 @@ export default function HomePage() {
 
   useEffect(() => {
     setTodayKey(getTodayDateString());
+    // If returning from `/mini` via history navigation inside Tauri, ensure full window size is restored
+    void restoreFullWorkspaceWindow(true);
   }, []);
 
   const resolvedDate = todayKey || "1970-01-01";
@@ -30,10 +38,16 @@ export default function HomePage() {
     await promoteIdeaToToday(idea, targetDate);
   };
 
+  const handleOpenMiniBar = async () => {
+    await enterMiniBarWindow();
+    router.push("/mini");
+  };
+
   return (
     <div className="min-h-screen flex flex-col bg-canvas-parchment dark:bg-canvas-dark">
       <Header
         loggedMinutes={totalLoggedMinutes}
+        onOpenMiniBar={() => void handleOpenMiniBar()}
         onOpenBackup={() => setIsBackupOpen(true)}
       />
 

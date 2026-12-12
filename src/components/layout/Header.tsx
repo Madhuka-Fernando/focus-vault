@@ -45,12 +45,12 @@ export function Header({
               <CapacityBar loggedMinutes={loggedMinutes} variant="compact" />
             </div>
 
-            {/* Desktop Mini-Bar Toggle Pill (Connected in Milestone 6) */}
+            {/* Desktop Mini-Bar Toggle Pill */}
             <button
               type="button"
               onClick={onOpenMiniBar}
               aria-label="Toggle Desktop Mini-Bar"
-              title="Mini-Bar mode (Milestone 6)"
+              title="Switch to compact always-on-top Mini-Bar"
               className="hidden md:inline-flex items-center gap-1.5 h-8 px-3 rounded-pill bg-surface-pearl dark:bg-surface-dark-mid border border-hairline-light dark:border-border-dark text-pill-label font-semibold text-ink-light dark:text-text-near-white hover:bg-canvas-light dark:hover:bg-surface-dark-elevated dark:hover:text-text-base-dark active:scale-95 transition-all duration-150 whitespace-nowrap"
             >
               <Pin size={13} strokeWidth={2} className="text-accent-blue" />
