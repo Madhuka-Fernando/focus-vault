@@ -1,18 +1,29 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { Plus, X } from "lucide-react";
+import { ArrowRight, CornerUpLeft, Plus, RotateCcw, Sun, X } from "lucide-react";
 import {
   MAIN_PRIORITY_LIMIT,
   addDailyTask,
+  addSubTask,
   deleteDailyTask,
+  deleteSubTask,
   demoteMainToAdditional,
+  logTaskEffort,
+  movePastTasksToToday,
   promoteAdditionalToMain,
+  resetTaskEffort,
+  returnPastTasksToVault,
   returnTaskToVault,
+  snoozeTaskToTomorrow,
+  toggleSubTask,
   toggleTaskCompleted,
+  undoSnoozeTask,
   updateTaskTitle,
   useDailyTasks,
+  useUnfinishedPastTasks,
 } from "@/db/hooks";
+import type { DailyTask } from "@/types";
 import { getTodayDateString } from "@/utils/dateUtils";
 import { TaskCard } from "./TaskCard";
 
@@ -20,8 +31,18 @@ interface TodayBoardProps {
   date: string;
 }
 
+interface SnoozeFeedback {
+  taskId: string;
+  title: string;
+  previousDate: string;
+  previousTier: "main" | "additional";
+  previousSnoozeCount: number;
+}
+
 export function TodayBoard({ date }: TodayBoardProps) {
   const { mainTasks, additionalTasks } = useDailyTasks(date);
+  const { tasks: pastUnfinishedTasks, isAllFromYesterday } =
+    useUnfinishedPastTasks(date);
 
   const [activeEmptySlot, setActiveEmptySlot] = useState<number | null>(null);
   const [slotDraft, setSlotDraft] = useState("");
@@ -30,6 +51,11 @@ export function TodayBoard({ date }: TodayBoardProps) {
   const [isAddingAdditional, setIsAddingAdditional] = useState(false);
   const [additionalDraft, setAdditionalDraft] = useState("");
   const additionalInputRef = useRef<HTMLInputElement>(null);
+
+  const [snoozeFeedback, setSnoozeFeedback] = useState<SnoozeFeedback | null>(
+    null
+  );
+  const snoozeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const openSlotsCount = Math.max(0, MAIN_PRIORITY_LIMIT - mainTasks.length);
   const isMainFull = mainTasks.length >= MAIN_PRIORITY_LIMIT;
@@ -47,6 +73,14 @@ export function TodayBoard({ date }: TodayBoardProps) {
       additionalInputRef.current.focus();
     }
   }, [isAddingAdditional]);
+
+  useEffect(() => {
+    return () => {
+      if (snoozeTimerRef.current) {
+        clearTimeout(snoozeTimerRef.current);
+      }
+    };
+  }, []);
 
   const handleEmptySlotSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -80,8 +114,134 @@ export function TodayBoard({ date }: TodayBoardProps) {
     });
   };
 
+  const handleSnooze = async (task: DailyTask) => {
+    const result = await snoozeTaskToTomorrow(task.id);
+    if (!result) return;
+
+    if (snoozeTimerRef.current) {
+      clearTimeout(snoozeTimerRef.current);
+    }
+
+    setSnoozeFeedback({
+      taskId: task.id,
+      title: task.title,
+      previousDate: result.previousDate,
+      previousTier: result.previousTier,
+      previousSnoozeCount: result.previousSnoozeCount,
+    });
+
+    snoozeTimerRef.current = setTimeout(() => {
+      setSnoozeFeedback(null);
+    }, 6000);
+  };
+
+  const handleUndoSnooze = async () => {
+    if (!snoozeFeedback) return;
+    const snapshot = snoozeFeedback;
+    setSnoozeFeedback(null);
+    if (snoozeTimerRef.current) {
+      clearTimeout(snoozeTimerRef.current);
+    }
+    await undoSnoozeTask(
+      snapshot.taskId,
+      snapshot.previousDate,
+      snapshot.previousTier,
+      snapshot.previousSnoozeCount
+    );
+  };
+
+  const handleMoveYesterdayToToday = async () => {
+    const targetDate = date === "1970-01-01" ? getTodayDateString() : date;
+    const ids = pastUnfinishedTasks.map((t) => t.id);
+    await movePastTasksToToday(ids, targetDate);
+  };
+
+  const handleReturnYesterdayToVault = async () => {
+    const ids = pastUnfinishedTasks.map((t) => t.id);
+    await returnPastTasksToVault(ids);
+  };
+
   return (
     <div className="space-y-6">
+      {/* YESTERDAY'S UNFINISHED TASKS CALM ROLLOVER BANNER (No Red "Overdue" Guilt) */}
+      {pastUnfinishedTasks.length > 0 && (
+        <div
+          role="region"
+          aria-label="Unfinished tasks rollover"
+          className="rounded-lg bg-canvas dark:bg-surface-tile-1 border border-hairline dark:border-hairline-dark px-[24px] py-[18px]"
+        >
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3.5">
+            <div className="min-w-0">
+              <div className="flex items-center gap-2">
+                <Sun
+                  size={16}
+                  strokeWidth={2}
+                  className="shrink-0 text-primary dark:text-primary-on-dark"
+                />
+                <p className="text-body-strong font-semibold text-ink dark:text-body-on-dark">
+                  You have {pastUnfinishedTasks.length} unfinished{" "}
+                  {pastUnfinishedTasks.length === 1 ? "task" : "tasks"} from{" "}
+                  {isAllFromYesterday ? "yesterday" : "earlier days"}
+                </p>
+              </div>
+              <p className="mt-1 pl-6 text-caption font-normal text-ink-muted-80 dark:text-body-muted truncate">
+                {pastUnfinishedTasks.map((t) => t.title).join(" · ")}
+              </p>
+            </div>
+
+            <div className="flex items-center gap-2 shrink-0 pl-6 sm:pl-0">
+              <button
+                type="button"
+                onClick={() => void handleMoveYesterdayToToday()}
+                className="inline-flex h-9 items-center gap-1.5 px-3.5 rounded-pill bg-primary dark:bg-primary-on-dark text-pill-label font-semibold text-on-primary dark:text-surface-dark-canvas active:scale-95 transition-transform duration-150"
+              >
+                <ArrowRight size={13} strokeWidth={2.2} />
+                <span className="leading-none">Move to Today</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => void handleReturnYesterdayToVault()}
+                className="inline-flex h-9 items-center gap-1.5 px-3.5 rounded-pill bg-surface-pearl dark:bg-surface-tile-2 border border-hairline dark:border-hairline-dark text-pill-label font-semibold text-ink-muted-80 dark:text-body-on-dark hover:bg-canvas dark:hover:bg-surface-tile-1 active:scale-95 transition-transform duration-150"
+              >
+                <CornerUpLeft size={13} strokeWidth={2} />
+                <span className="leading-none">Return to Vault</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* CALM SNOOZE CONFIRMATION PILL WITH 1-CLICK UNDO */}
+      {snoozeFeedback && (
+        <div
+          role="status"
+          className="rounded-pill bg-surface-pearl dark:bg-surface-tile-1 border border-hairline dark:border-hairline-dark px-4 py-2 flex items-center justify-between gap-3"
+        >
+          <span className="text-caption font-normal text-ink-muted-80 dark:text-body-on-dark truncate">
+            Moved &ldquo;{snoozeFeedback.title}&rdquo; to tomorrow.
+          </span>
+          <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => void handleUndoSnooze()}
+              className="inline-flex items-center gap-1 rounded-pill bg-canvas dark:bg-surface-tile-2 border border-hairline dark:border-hairline-dark px-3 py-1 text-pill-label font-semibold text-primary dark:text-primary-on-dark active:scale-95 transition-transform duration-150"
+            >
+              <RotateCcw size={12} strokeWidth={2.1} />
+              <span>Undo</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setSnoozeFeedback(null)}
+              aria-label="Dismiss notice"
+              className="inline-flex h-6 w-6 items-center justify-center rounded-full text-ink-muted-48 hover:text-ink dark:text-body-muted dark:hover:text-body-on-dark active:scale-95 transition-transform duration-150"
+            >
+              <X size={13} strokeWidth={2} />
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* TIER 1: MAIN 3 PRIORITIES */}
       <div>
         <div className="h-5 flex items-center justify-between px-1 mb-2.5">
@@ -105,10 +265,16 @@ export function TodayBoard({ date }: TodayBoardProps) {
               onDemoteToAdditional={demoteMainToAdditional}
               onReturnToVault={returnTaskToVault}
               onDelete={deleteDailyTask}
+              onLogEffort={logTaskEffort}
+              onResetEffort={resetTaskEffort}
+              onAddSubTask={addSubTask}
+              onToggleSubTask={toggleSubTask}
+              onDeleteSubTask={deleteSubTask}
+              onSnoozeToTomorrow={handleSnooze}
             />
           ))}
 
-          {/* Remaining Dashed Empty Slots when < 3 Main Tasks (matched 66px height) */}
+          {/* Remaining Dashed Empty Slots when < 3 Main Tasks */}
           {Array.from({ length: openSlotsCount }).map((_, idx) => {
             const slotNumber = mainTasks.length + idx + 1;
             const isSlotActive = activeEmptySlot === slotNumber;
@@ -222,6 +388,12 @@ export function TodayBoard({ date }: TodayBoardProps) {
                   onPromoteToMain={promoteAdditionalToMain}
                   onReturnToVault={returnTaskToVault}
                   onDelete={deleteDailyTask}
+                  onLogEffort={logTaskEffort}
+                  onResetEffort={resetTaskEffort}
+                  onAddSubTask={addSubTask}
+                  onToggleSubTask={toggleSubTask}
+                  onDeleteSubTask={deleteSubTask}
+                  onSnoozeToTomorrow={handleSnooze}
                 />
               ))}
             </div>

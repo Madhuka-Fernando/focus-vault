@@ -44,12 +44,24 @@ export function formatHeaderDate(date: Date = new Date()): string {
 }
 
 /**
- * Formats minutes as hours string for capacity display, e.g. 90 -> "1.5h", 0 -> "0h".
+ * Formats minutes as hours string for capacity display, e.g. 90 -> "1.5h", 0 -> "0.0h".
  */
 export function formatHours(minutes: number): string {
   const hours = minutes / 60;
-  if (hours === 0) return "0.0h";
+  if (hours <= 0) return "0.0h";
   return `${hours.toFixed(1)}h`;
+}
+
+/**
+ * Formats logged task duration compactly in tabular numerals, e.g. 15 -> "15m", 60 -> "1h", 90 -> "1h 30m".
+ */
+export function formatLoggedDuration(minutes: number): string {
+  if (minutes <= 0) return "0m";
+  const hrs = Math.floor(minutes / 60);
+  const mins = minutes % 60;
+  if (hrs === 0) return `${mins}m`;
+  if (mins === 0) return `${hrs}h`;
+  return `${hrs}h ${mins}m`;
 }
 
 /**

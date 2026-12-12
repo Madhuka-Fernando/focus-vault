@@ -4,8 +4,8 @@ import { useEffect, useState } from "react";
 import { useLiveQuery } from "dexie-react-hooks";
 import { v4 as uuidv4 } from "uuid";
 import { db, initializeDatabase } from "./db";
-import type { DailyLog, DailyTask, Idea } from "@/types";
-import { getTodayDateString } from "@/utils/dateUtils";
+import type { DailyLog, DailyTask, Idea, SubTask } from "@/types";
+import { getTodayDateString, shiftDateString } from "@/utils/dateUtils";
 
 export const MAIN_PRIORITY_LIMIT = 3;
 
@@ -300,6 +300,250 @@ export async function deleteDailyTask(taskId: string): Promise<void> {
   });
 }
 
+/**
+ * Logs positive or negative effort minutes on a `DailyTask` (clamped to >= 0)
+ * and updates `DailyLog.totalMinutesLogged`.
+ */
+export async function logTaskEffort(
+  taskId: string,
+  deltaMinutes: number
+): Promise<void> {
+  await db.transaction("rw", db.tasks, db.dailyLogs, async () => {
+    const task = await db.tasks.get(taskId);
+    if (!task) return;
+    const nextMinutes = Math.max(0, (task.loggedMinutes || 0) + deltaMinutes);
+    await db.tasks.update(taskId, { loggedMinutes: nextMinutes });
+    await syncDailyLogCounts(task.date);
+  });
+}
+
+/**
+ * Resets `loggedMinutes` on a `DailyTask` back to 0 and syncs `DailyLog`.
+ */
+export async function resetTaskEffort(taskId: string): Promise<void> {
+  await db.transaction("rw", db.tasks, db.dailyLogs, async () => {
+    const task = await db.tasks.get(taskId);
+    if (!task) return;
+    await db.tasks.update(taskId, { loggedMinutes: 0 });
+    await syncDailyLogCounts(task.date);
+  });
+}
+
+/**
+ * Appends a 15-min micro-step `SubTask` to a `DailyTask`.
+ */
+export async function addSubTask(
+  taskId: string,
+  rawTitle: string
+): Promise<SubTask | null> {
+  const title = rawTitle.trim();
+  if (!title) return null;
+
+  const newSubTask: SubTask = {
+    id: uuidv4(),
+    title,
+    completed: false,
+  };
+
+  await db.transaction("rw", db.tasks, async () => {
+    const task = await db.tasks.get(taskId);
+    if (!task) return;
+    const subtasks = [...(task.subtasks || []), newSubTask];
+    await db.tasks.update(taskId, { subtasks });
+  });
+
+  return newSubTask;
+}
+
+/**
+ * Toggles completion state of a micro-step `SubTask`.
+ */
+export async function toggleSubTask(
+  taskId: string,
+  subTaskId: string
+): Promise<void> {
+  await db.transaction("rw", db.tasks, async () => {
+    const task = await db.tasks.get(taskId);
+    if (!task) return;
+    const subtasks = (task.subtasks || []).map((st) =>
+      st.id === subTaskId ? { ...st, completed: !st.completed } : st
+    );
+    await db.tasks.update(taskId, { subtasks });
+  });
+}
+
+/**
+ * Deletes a micro-step `SubTask` from a `DailyTask`.
+ */
+export async function deleteSubTask(
+  taskId: string,
+  subTaskId: string
+): Promise<void> {
+  await db.transaction("rw", db.tasks, async () => {
+    const task = await db.tasks.get(taskId);
+    if (!task) return;
+    const subtasks = (task.subtasks || []).filter((st) => st.id !== subTaskId);
+    await db.tasks.update(taskId, { subtasks });
+  });
+}
+
+/**
+ * Guilt-Free Snooze ("Move to Tomorrow"):
+ * Shifts `task.date` to tomorrow (`+1` day), increments `snoozeCount`,
+ * respects tomorrow's Rule of 3 soft cap, and syncs `DailyLog` for both dates.
+ */
+export async function snoozeTaskToTomorrow(
+  taskId: string
+): Promise<{ previousDate: string; previousTier: "main" | "additional"; previousSnoozeCount: number; tomorrowDate: string } | null> {
+  return db.transaction("rw", db.tasks, db.dailyLogs, async () => {
+    const task = await db.tasks.get(taskId);
+    if (!task) return null;
+
+    const previousDate = task.date;
+    const previousTier = task.tier;
+    const previousSnoozeCount = task.snoozeCount || 0;
+    const tomorrowDate = shiftDateString(previousDate, 1);
+
+    const tomorrowTasks = await db.tasks
+      .where("date")
+      .equals(tomorrowDate)
+      .toArray();
+    const tomorrowMainCount = tomorrowTasks.filter(
+      (t) => t.tier === "main"
+    ).length;
+
+    const targetTier: "main" | "additional" =
+      task.tier === "main" && tomorrowMainCount < MAIN_PRIORITY_LIMIT
+        ? "main"
+        : "additional";
+
+    const tierTasks = tomorrowTasks.filter((t) => t.tier === targetTier);
+    const nextOrder =
+      tierTasks.length > 0
+        ? Math.max(...tierTasks.map((t) => t.order)) + 1
+        : 0;
+
+    await db.tasks.update(taskId, {
+      date: tomorrowDate,
+      tier: targetTier,
+      order: nextOrder,
+      snoozeCount: previousSnoozeCount + 1,
+    });
+
+    await normalizeTierOrders(previousDate);
+    await normalizeTierOrders(tomorrowDate);
+    await syncDailyLogCounts(previousDate);
+    await syncDailyLogCounts(tomorrowDate);
+
+    return {
+      previousDate,
+      previousTier,
+      previousSnoozeCount,
+      tomorrowDate,
+    };
+  });
+}
+
+/**
+ * Undoes a recent snooze, returning the task back to its previous date & snoozeCount.
+ */
+export async function undoSnoozeTask(
+  taskId: string,
+  previousDate: string,
+  previousTier: "main" | "additional",
+  previousSnoozeCount: number
+): Promise<void> {
+  await db.transaction("rw", db.tasks, db.dailyLogs, async () => {
+    const task = await db.tasks.get(taskId);
+    if (!task) return;
+    const snoozedDate = task.date;
+
+    const existingOnPrev = await db.tasks
+      .where("date")
+      .equals(previousDate)
+      .toArray();
+    const prevMains = existingOnPrev.filter((t) => t.tier === "main");
+    const targetTier: "main" | "additional" =
+      previousTier === "main" && prevMains.length < MAIN_PRIORITY_LIMIT
+        ? "main"
+        : "additional";
+
+    await db.tasks.update(taskId, {
+      date: previousDate,
+      tier: targetTier,
+      order: 999,
+      snoozeCount: previousSnoozeCount,
+    });
+
+    await normalizeTierOrders(snoozedDate);
+    await normalizeTierOrders(previousDate);
+    await syncDailyLogCounts(snoozedDate);
+    await syncDailyLogCounts(previousDate);
+  });
+}
+
+/**
+ * Moves a batch of past unfinished tasks (`task.date < todayDate`) onto `todayDate`,
+ * filling open Main 3 slots first and placing any extras into `additional`.
+ */
+export async function movePastTasksToToday(
+  taskIds: string[],
+  todayDate: string = getTodayDateString()
+): Promise<void> {
+  if (taskIds.length === 0) return;
+
+  await db.transaction("rw", db.tasks, db.dailyLogs, async () => {
+    const affectedDates = new Set<string>([todayDate]);
+    const todayTasks = await db.tasks.where("date").equals(todayDate).toArray();
+    let openMainSlots = Math.max(
+      0,
+      MAIN_PRIORITY_LIMIT - todayTasks.filter((t) => t.tier === "main").length
+    );
+
+    const tasksToMove: DailyTask[] = [];
+    for (const id of taskIds) {
+      const found = await db.tasks.get(id);
+      if (found && !found.completed && found.date !== todayDate) {
+        tasksToMove.push(found);
+        affectedDates.add(found.date);
+      }
+    }
+
+    // Prioritize tasks that were previously `main` when filling open Main slots
+    tasksToMove.sort((a, b) => {
+      if (a.tier !== b.tier) return a.tier === "main" ? -1 : 1;
+      return a.order - b.order;
+    });
+
+    let appendOrder = 1000;
+    for (const task of tasksToMove) {
+      const nextTier: "main" | "additional" =
+        openMainSlots > 0 ? "main" : "additional";
+      if (nextTier === "main") openMainSlots -= 1;
+
+      await db.tasks.update(task.id, {
+        date: todayDate,
+        tier: nextTier,
+        order: appendOrder++,
+      });
+    }
+
+    for (const d of affectedDates) {
+      await normalizeTierOrders(d);
+      await syncDailyLogCounts(d);
+    }
+  });
+}
+
+/**
+ * Returns a batch of past unfinished tasks gently back to the Idea Vault.
+ */
+export async function returnPastTasksToVault(taskIds: string[]): Promise<void> {
+  for (const id of taskIds) {
+    await returnTaskToVault(id);
+  }
+}
+
 export function useDatabaseReady() {
   const [isReady, setIsReady] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -390,4 +634,43 @@ export function useDailyTasks(date: string): {
 
 export function useDailyLog(date: string): DailyLog | undefined {
   return useLiveQuery(() => db.dailyLogs.get(date), [date]);
+}
+
+/**
+ * Reactively queries unfinished tasks from yesterday (or any earlier date `< todayDate`)
+ * so the user is offered a calm 1-click "Move to Today" or "Return to Vault" banner.
+ */
+export function useUnfinishedPastTasks(todayDate: string): {
+  tasks: DailyTask[];
+  isAllFromYesterday: boolean;
+} {
+  const result = useLiveQuery(
+    async () => {
+      if (!todayDate || todayDate === "1970-01-01") {
+        return { tasks: [] as DailyTask[], isAllFromYesterday: true };
+      }
+      const yesterdayDate = shiftDateString(todayDate, -1);
+      const pastTasks = await db.tasks
+        .where("date")
+        .below(todayDate)
+        .filter((t) => !t.completed)
+        .toArray();
+
+      pastTasks.sort((a, b) => {
+        if (a.date !== b.date) return b.date.localeCompare(a.date);
+        if (a.tier !== b.tier) return a.tier === "main" ? -1 : 1;
+        return a.order - b.order;
+      });
+
+      const isAllFromYesterday =
+        pastTasks.length > 0 &&
+        pastTasks.every((t) => t.date === yesterdayDate);
+
+      return { tasks: pastTasks, isAllFromYesterday };
+    },
+    [todayDate],
+    { tasks: [] as DailyTask[], isAllFromYesterday: true }
+  );
+
+  return result ?? { tasks: [], isAllFromYesterday: true };
 }

@@ -2,9 +2,9 @@
 
 import React, { useEffect, useState } from "react";
 import { Archive, Moon, Pin, Sun } from "lucide-react";
+import { CapacityBar } from "@/components/today/CapacityBar";
+import { formatHeaderDate } from "@/utils/dateUtils";
 import { useTheme } from "./ThemeProvider";
-import { DAILY_CAPACITY_MINUTES } from "@/db/db";
-import { formatHeaderDate, formatHours } from "@/utils/dateUtils";
 
 interface HeaderProps {
   loggedMinutes?: number;
@@ -24,9 +24,6 @@ export function Header({
     setDateLabel(formatHeaderDate(new Date()));
   }, []);
 
-  const capacityRatio = Math.min(loggedMinutes / DAILY_CAPACITY_MINUTES, 1);
-  const isOverCapacity = loggedMinutes > DAILY_CAPACITY_MINUTES;
-
   return (
     <header className="sticky top-0 z-30 h-[52px] w-full frosted-bar border-b border-hairline dark:border-hairline-dark">
       <div className="mx-auto flex h-full max-w-6xl items-center justify-between px-4 sm:px-6">
@@ -40,33 +37,9 @@ export function Header({
           </span>
         </div>
 
-        {/* Center / Right: Capacity Meter Pill, Mini-Bar Toggle, Theme & Backup Controls */}
+        {/* Center / Right: CapacityBar Pill, Mini-Bar Toggle, Theme & Backup Controls */}
         <div className="flex items-center gap-2 sm:gap-2.5">
-          {/* Capacity Meter Pill */}
-          <div
-            className="flex items-center gap-2.5 h-8 px-3 rounded-pill bg-canvas dark:bg-surface-tile-1 border border-hairline dark:border-hairline-dark"
-            title="Daily realistic focus capacity (4.5 hours)"
-          >
-            <span
-              className={`text-pill-label font-semibold tabular-nums leading-none ${
-                isOverCapacity
-                  ? "text-warning-amber"
-                  : "text-ink dark:text-body-on-dark"
-              }`}
-            >
-              {formatHours(loggedMinutes)} / 4.5h
-            </span>
-            <div className="w-12 sm:w-16 h-[4px] rounded-pill bg-surface-pearl dark:bg-surface-tile-2 overflow-hidden">
-              <div
-                className={`h-full rounded-pill transition-all duration-300 ${
-                  isOverCapacity
-                    ? "bg-warning-amber"
-                    : "bg-primary dark:bg-primary-on-dark"
-                }`}
-                style={{ width: `${Math.max(capacityRatio * 100, 0)}%` }}
-              />
-            </div>
-          </div>
+          <CapacityBar loggedMinutes={loggedMinutes} />
 
           {/* Desktop Mini-Bar Toggle Pill (Connected in Milestone 6) */}
           <button
@@ -76,7 +49,11 @@ export function Header({
             title="Mini-Bar mode (Milestone 6)"
             className="hidden md:inline-flex items-center gap-1.5 h-8 px-3 rounded-pill bg-surface-pearl dark:bg-surface-tile-1 border border-hairline dark:border-hairline-dark text-pill-label font-semibold text-ink-muted-80 dark:text-body-on-dark hover:bg-primary-tint active:scale-95 transition-transform duration-150"
           >
-            <Pin size={13} strokeWidth={2} className="text-primary dark:text-primary-on-dark" />
+            <Pin
+              size={13}
+              strokeWidth={2}
+              className="text-primary dark:text-primary-on-dark"
+            />
             <span className="leading-none">Mini-Bar</span>
           </button>
 
@@ -106,7 +83,11 @@ export function Header({
             className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-canvas dark:bg-surface-tile-1 border border-hairline dark:border-hairline-dark text-ink-muted-80 dark:text-body-on-dark hover:bg-surface-pearl dark:hover:bg-surface-tile-2 active:scale-95 transition-transform duration-150"
           >
             {theme === "dark" ? (
-              <Sun size={15} strokeWidth={1.9} className="text-primary-on-dark" />
+              <Sun
+                size={15}
+                strokeWidth={1.9}
+                className="text-primary-on-dark"
+              />
             ) : (
               <Moon size={15} strokeWidth={1.9} className="text-ink-muted-80" />
             )}
