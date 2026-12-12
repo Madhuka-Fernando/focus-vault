@@ -3,6 +3,9 @@
 import React, { useEffect, useState } from "react";
 import { Header } from "@/components/layout/Header";
 import { MobileNav } from "@/components/layout/MobileNav";
+import { BackupModal } from "@/components/settings/BackupModal";
+import { ConsistencyGrid } from "@/components/stats/ConsistencyGrid";
+import { EveningCheckIn } from "@/components/stats/EveningCheckIn";
 import { TodayBoard } from "@/components/today/TodayBoard";
 import { IdeaVault } from "@/components/vault/IdeaVault";
 import { promoteIdeaToToday, useDailyTasks } from "@/db/hooks";
@@ -12,6 +15,8 @@ import type { Idea, MobileTab } from "@/types";
 export default function HomePage() {
   const [activeTab, setActiveTab] = useState<MobileTab>("today");
   const [todayKey, setTodayKey] = useState<string>("");
+  const [isCheckInOpen, setIsCheckInOpen] = useState(false);
+  const [isBackupOpen, setIsBackupOpen] = useState(false);
 
   useEffect(() => {
     setTodayKey(getTodayDateString());
@@ -27,10 +32,13 @@ export default function HomePage() {
 
   return (
     <div className="min-h-screen flex flex-col bg-canvas-parchment dark:bg-canvas-dark">
-      <Header loggedMinutes={totalLoggedMinutes} />
+      <Header
+        loggedMinutes={totalLoggedMinutes}
+        onOpenBackup={() => setIsBackupOpen(true)}
+      />
 
       <main className="flex-1 mx-auto w-full max-w-6xl px-4 sm:px-6 pt-4 md:pt-6 pb-24 md:pb-12">
-        {/* Responsive Split Workspace on Desktop (>768px) / Tabbed View on Mobile (<=768px) */}
+        {/* Responsive Split Workspace on Desktop (>=768px) / Tabbed View on Mobile (<768px) */}
         <div className="grid grid-cols-1 md:grid-cols-12 gap-6 lg:gap-8 items-start">
           {/* LEFT PANEL: Idea Vault (Zero-Friction Capture + Promote to Today) */}
           <section
@@ -42,40 +50,50 @@ export default function HomePage() {
             <IdeaVault onPromoteIdea={handlePromoteIdea} />
           </section>
 
-          {/* RIGHT PANEL: "Rule of 3" Today's Focus Board */}
-          <section
-            aria-label="Today's Focus"
+          {/* RIGHT PANEL ON DESKTOP: Today's Focus Board + 12-Week Consistency & Reflection */}
+          <div
             className={`${
-              activeTab === "today" ? "block" : "hidden"
+              activeTab === "today" || activeTab === "stats"
+                ? "block"
+                : "hidden"
             } md:block md:col-span-7 lg:col-span-7`}
           >
-            <TodayBoard date={resolvedDate} />
-          </section>
+            <section
+              aria-label="Today's Focus"
+              className={`${
+                activeTab === "today" ? "block" : "hidden"
+              } md:block`}
+            >
+              <TodayBoard date={resolvedDate} />
+            </section>
 
-          {/* MOBILE STATS TAB SKELETON (Visible when 'Stats' tab is selected on mobile) */}
-          <section
-            aria-label="Consistency and Stats"
-            className={`${
-              activeTab === "stats" ? "block" : "hidden"
-            } md:hidden`}
-          >
-            <div className="h-5 flex items-center px-1 mb-2.5">
-              <span className="section-kicker">CONSISTENCY & REFLECTION</span>
-            </div>
-            <div className="rounded-lg bg-canvas-light dark:bg-surface-dark-card border border-hairline-light dark:border-surface-dark-alt px-[24px] py-[20px]">
-              <p className="text-body-strong font-semibold text-ink-light dark:text-text-base-dark mb-1">
-                12-Week Activity Grid & Evening Check-In
-              </p>
-              <p className="text-body font-normal text-ink-light-muted dark:text-text-near-white">
-                Calm consistency tracking without streak-reset guilt arrives in
-                Milestone 5.
-              </p>
-            </div>
-          </section>
+            <section
+              aria-label="Consistency and Reflection"
+              className={`${
+                activeTab === "stats" ? "block" : "hidden"
+              } md:block md:mt-8`}
+            >
+              <ConsistencyGrid
+                todayDate={resolvedDate}
+                onOpenEveningCheckIn={() => setIsCheckInOpen(true)}
+              />
+            </section>
+          </div>
         </div>
       </main>
 
       <MobileNav activeTab={activeTab} onSelectTab={setActiveTab} />
+
+      <EveningCheckIn
+        isOpen={isCheckInOpen}
+        date={resolvedDate}
+        onClose={() => setIsCheckInOpen(false)}
+      />
+
+      <BackupModal
+        isOpen={isBackupOpen}
+        onClose={() => setIsBackupOpen(false)}
+      />
     </div>
   );
 }

@@ -674,3 +674,308 @@ export function useUnfinishedPastTasks(todayDate: string): {
 
   return result ?? { tasks: [], isAllFromYesterday: true };
 }
+
+/**
+ * Saves the 30-second Evening Check-In reflection (`helpedTag`, `blockerTag`, `note`)
+ * into `DailyLog` while preserving live `completedCount` and `totalMinutesLogged`.
+ */
+export async function saveEveningReflection(
+  date: string,
+  reflection: {
+    helpedTag?: string;
+    blockerTag?: string;
+    note?: string;
+  }
+): Promise<void> {
+  await db.transaction("rw", db.tasks, db.dailyLogs, async () => {
+    const tasksForDate = await db.tasks.where("date").equals(date).toArray();
+    const completedCount = tasksForDate.filter((t) => t.completed).length;
+    const totalMinutesLogged = tasksForDate.reduce(
+      (sum, t) => sum + (t.loggedMinutes || 0),
+      0
+    );
+
+    const helpedTag = reflection.helpedTag?.trim() || undefined;
+    const blockerTag = reflection.blockerTag?.trim() || undefined;
+    const note = reflection.note?.trim() || undefined;
+
+    await db.dailyLogs.put({
+      date,
+      completedCount,
+      totalMinutesLogged,
+      helpedTag,
+      blockerTag,
+      note,
+    });
+  });
+}
+
+/**
+ * Reactively aggregates `DailyLog` and `DailyTask` activity across `[startDate, endDate]`
+ * for the 12-week `ConsistencyGrid`.
+ */
+export function useConsistencyActivity(
+  startDate: string,
+  endDate: string
+): Record<string, DailyLog> {
+  const map = useLiveQuery(
+    async () => {
+      if (!startDate || !endDate || startDate === "1970-01-01") {
+        return {} as Record<string, DailyLog>;
+      }
+
+      const [logs, tasks] = await Promise.all([
+        db.dailyLogs
+          .where("date")
+          .between(startDate, endDate, true, true)
+          .toArray(),
+        db.tasks
+          .where("date")
+          .between(startDate, endDate, true, true)
+          .toArray(),
+      ]);
+
+      const merged: Record<string, DailyLog> = {};
+
+      for (const log of logs) {
+        merged[log.date] = { ...log };
+      }
+
+      const taskAgg: Record<
+        string,
+        { completedCount: number; totalMinutesLogged: number }
+      > = {};
+      for (const task of tasks) {
+        if (!taskAgg[task.date]) {
+          taskAgg[task.date] = { completedCount: 0, totalMinutesLogged: 0 };
+        }
+        if (task.completed) taskAgg[task.date].completedCount += 1;
+        taskAgg[task.date].totalMinutesLogged += task.loggedMinutes || 0;
+      }
+
+      for (const [date, agg] of Object.entries(taskAgg)) {
+        const existing = merged[date];
+        merged[date] = {
+          date,
+          completedCount: Math.max(
+            agg.completedCount,
+            existing?.completedCount ?? 0
+          ),
+          totalMinutesLogged: Math.max(
+            agg.totalMinutesLogged,
+            existing?.totalMinutesLogged ?? 0
+          ),
+          helpedTag: existing?.helpedTag,
+          blockerTag: existing?.blockerTag,
+          note: existing?.note,
+        };
+      }
+
+      return merged;
+    },
+    [startDate, endDate],
+    {} as Record<string, DailyLog>
+  );
+
+  return map ?? {};
+}
+
+export interface FocusVaultBackupPayload {
+  app: "FocusVault";
+  version: 1;
+  exportedAt: string;
+  ideas: Idea[];
+  dailyTasks: DailyTask[];
+  dailyLogs: DailyLog[];
+}
+
+/**
+ * Exports all Dexie tables (`ideas`, `dailyTasks` / `tasks`, `dailyLogs`) as a clean JSON backup object.
+ */
+export async function exportVaultBackupData(): Promise<FocusVaultBackupPayload> {
+  const [ideas, dailyTasks, dailyLogs] = await Promise.all([
+    db.ideas.toArray(),
+    db.tasks.toArray(),
+    db.dailyLogs.toArray(),
+  ]);
+
+  return {
+    app: "FocusVault",
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    ideas,
+    dailyTasks,
+    dailyLogs,
+  };
+}
+
+/**
+ * Atomically restores all Dexie tables (`ideas`, `dailyTasks` / `tasks`, `dailyLogs`) from a JSON backup string.
+ */
+export async function importVaultBackupData(rawJson: string): Promise<{
+  ideasCount: number;
+  tasksCount: number;
+  logsCount: number;
+}> {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(rawJson);
+  } catch {
+    throw new Error("Invalid JSON file. Please select a valid FocusVault backup.");
+  }
+
+  if (!parsed || typeof parsed !== "object") {
+    throw new Error("Backup file structure is unrecognized.");
+  }
+
+  const root = parsed as Record<string, unknown>;
+  const container =
+    root.data && typeof root.data === "object"
+      ? (root.data as Record<string, unknown>)
+      : root;
+
+  const rawIdeas = container.ideas;
+  const rawTasks = container.dailyTasks ?? container.tasks;
+  const rawLogs = container.dailyLogs;
+
+  if (
+    !Array.isArray(rawIdeas) &&
+    !Array.isArray(rawTasks) &&
+    !Array.isArray(rawLogs)
+  ) {
+    throw new Error(
+      "Backup file must contain ideas, dailyTasks (or tasks), or dailyLogs arrays."
+    );
+  }
+
+  const ideas: Idea[] = Array.isArray(rawIdeas)
+    ? rawIdeas
+        .filter(
+          (item): item is Record<string, unknown> =>
+            Boolean(item && typeof item === "object" && typeof item.id === "string" && typeof item.content === "string")
+        )
+        .map((item) => ({
+          id: String(item.id),
+          content: String(item.content),
+          createdAt:
+            typeof item.createdAt === "number" ? item.createdAt : Date.now(),
+          isArchived: Boolean(item.isArchived),
+        }))
+    : [];
+
+  const tasks: DailyTask[] = Array.isArray(rawTasks)
+    ? rawTasks
+        .filter(
+          (item): item is Record<string, unknown> =>
+            Boolean(
+              item &&
+                typeof item === "object" &&
+                typeof item.id === "string" &&
+                typeof item.title === "string" &&
+                typeof item.date === "string"
+            )
+        )
+        .map((item, index) => ({
+          id: String(item.id),
+          ideaId:
+            typeof item.ideaId === "string" ? item.ideaId : undefined,
+          title: String(item.title),
+          date: String(item.date),
+          tier: item.tier === "additional" ? "additional" : "main",
+          order: typeof item.order === "number" ? item.order : index,
+          completed: Boolean(item.completed),
+          loggedMinutes:
+            typeof item.loggedMinutes === "number" ? item.loggedMinutes : 0,
+          estimatedMinutes:
+            typeof item.estimatedMinutes === "number"
+              ? item.estimatedMinutes
+              : undefined,
+          subtasks: Array.isArray(item.subtasks)
+            ? item.subtasks
+                .filter(
+                  (st): st is Record<string, unknown> =>
+                    Boolean(
+                      st &&
+                        typeof st === "object" &&
+                        typeof st.id === "string" &&
+                        typeof st.title === "string"
+                    )
+                )
+                .map((st) => ({
+                  id: String(st.id),
+                  title: String(st.title),
+                  completed: Boolean(st.completed),
+                }))
+            : [],
+          snoozeCount:
+            typeof item.snoozeCount === "number" ? item.snoozeCount : 0,
+          createdAt:
+            typeof item.createdAt === "number" ? item.createdAt : Date.now(),
+        }))
+    : [];
+
+  const dailyLogs: DailyLog[] = Array.isArray(rawLogs)
+    ? rawLogs
+        .filter(
+          (item): item is Record<string, unknown> =>
+            Boolean(
+              item && typeof item === "object" && typeof item.date === "string"
+            )
+        )
+        .map((item) => ({
+          date: String(item.date),
+          completedCount:
+            typeof item.completedCount === "number" ? item.completedCount : 0,
+          totalMinutesLogged:
+            typeof item.totalMinutesLogged === "number"
+              ? item.totalMinutesLogged
+              : 0,
+          helpedTag:
+            typeof item.helpedTag === "string" ? item.helpedTag : undefined,
+          blockerTag:
+            typeof item.blockerTag === "string" ? item.blockerTag : undefined,
+          note: typeof item.note === "string" ? item.note : undefined,
+        }))
+    : [];
+
+  await db.transaction("rw", db.ideas, db.tasks, db.dailyLogs, async () => {
+    await Promise.all([
+      db.ideas.clear(),
+      db.tasks.clear(),
+      db.dailyLogs.clear(),
+    ]);
+    if (ideas.length > 0) await db.ideas.bulkPut(ideas);
+    if (tasks.length > 0) await db.tasks.bulkPut(tasks);
+    if (dailyLogs.length > 0) await db.dailyLogs.bulkPut(dailyLogs);
+  });
+
+  return {
+    ideasCount: ideas.length,
+    tasksCount: tasks.length,
+    logsCount: dailyLogs.length,
+  };
+}
+
+/**
+ * Reactively returns total record counts across all 3 Dexie tables (`ideas`, `tasks`, `dailyLogs`).
+ */
+export function useBackupTableCounts(): {
+  ideas: number;
+  dailyTasks: number;
+  dailyLogs: number;
+} {
+  return (
+    useLiveQuery(
+      async () => {
+        const [ideas, dailyTasks, dailyLogs] = await Promise.all([
+          db.ideas.count(),
+          db.tasks.count(),
+          db.dailyLogs.count(),
+        ]);
+        return { ideas, dailyTasks, dailyLogs };
+      },
+      [],
+      { ideas: 0, dailyTasks: 0, dailyLogs: 0 }
+    ) ?? { ideas: 0, dailyTasks: 0, dailyLogs: 0 }
+  );
+}

@@ -83,3 +83,88 @@ export function formatIdeaTimestamp(timestamp: number): string {
     day: "numeric",
   }).format(date);
 }
+
+export interface HeatmapDayCell {
+  date: string;
+  dayOfWeek: number; // 0 = Sun .. 6 = Sat
+  isToday: boolean;
+  isFuture: boolean;
+  shortLabel: string; // e.g. "Sat, Dec 12"
+}
+
+export interface TwelveWeekGridData {
+  weeks: HeatmapDayCell[][];
+  startDate: string;
+  endDate: string;
+  monthLabels: { colIndex: number; label: string }[];
+}
+
+/**
+ * Builds a 12-week (12 columns x 7 Sun-Sat rows) calendar grid ending on the current week.
+ */
+export function buildTwelveWeekGrid(
+  todayDateStr: string = getTodayDateString()
+): TwelveWeekGridData {
+  const today = parseDateKey(todayDateStr);
+  const todayDow = today.getDay(); // 0 (Sun) .. 6 (Sat)
+
+  // End of current week (Saturday)
+  const endOfGrid = new Date(today);
+  endOfGrid.setDate(today.getDate() + (6 - todayDow));
+
+  // Start of 12-week window (Sunday 11 weeks before current week's Sunday = 83 days before endOfGrid)
+  const startOfGrid = new Date(endOfGrid);
+  startOfGrid.setDate(endOfGrid.getDate() - 83);
+
+  const dayFormatter = new Intl.DateTimeFormat("en-US", {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+  });
+  const monthFormatter = new Intl.DateTimeFormat("en-US", {
+    month: "short",
+  });
+
+  const weeks: HeatmapDayCell[][] = [];
+  const monthLabels: { colIndex: number; label: string }[] = [];
+  let lastMonthSeen = -1;
+  let lastLabelCol = -10;
+
+  const cursor = new Date(startOfGrid);
+  for (let col = 0; col < 12; col++) {
+    const weekCol: HeatmapDayCell[] = [];
+    for (let row = 0; row < 7; row++) {
+      const dateStr = formatDateKey(cursor);
+      const month = cursor.getMonth();
+
+      if (month !== lastMonthSeen) {
+        if (col - lastLabelCol >= 2) {
+          monthLabels.push({
+            colIndex: col,
+            label: monthFormatter.format(cursor),
+          });
+          lastLabelCol = col;
+        }
+        lastMonthSeen = month;
+      }
+
+      weekCol.push({
+        date: dateStr,
+        dayOfWeek: row,
+        isToday: dateStr === todayDateStr,
+        isFuture: dateStr > todayDateStr,
+        shortLabel: dayFormatter.format(cursor),
+      });
+
+      cursor.setDate(cursor.getDate() + 1);
+    }
+    weeks.push(weekCol);
+  }
+
+  return {
+    weeks,
+    startDate: formatDateKey(startOfGrid),
+    endDate: formatDateKey(endOfGrid),
+    monthLabels,
+  };
+}
