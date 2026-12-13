@@ -30,9 +30,24 @@ Open **[focus-vault-ten.vercel.app](https://focus-vault-ten.vercel.app)** in you
 
 ## Screenshots
 
-|                  Desktop View                   |                  Floating Mini-Bar                   |                  Mobile PWA                  |
-| :---------------------------------------------: | :--------------------------------------------------: | :------------------------------------------: |
-| ![Desktop View](public/screenshots/desktop.png) | ![Floating Mini-Bar](public/screenshots/minibar.png) | ![Mobile PWA](public/screenshots/mobile.png) |
+<table>
+  <tr>
+    <td colspan="2" align="center">
+      <strong>Desktop View</strong><br /><br />
+      <img src="public/screenshots/desktop.png" alt="Desktop View" width="100%" />
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" align="center" valign="top">
+      <strong>Floating Mini-Bar</strong><br /><br />
+      <img src="public/screenshots/minibar.png" alt="Floating Mini-Bar" width="320" />
+    </td>
+    <td width="50%" align="center" valign="top">
+      <strong>Mobile PWA</strong><br /><br />
+      <img src="public/screenshots/mobile.png" alt="Mobile PWA" width="220" />
+    </td>
+  </tr>
+</table>
 
 ---
 
@@ -61,7 +76,7 @@ Open **[focus-vault-ten.vercel.app](https://focus-vault-ten.vercel.app)** in you
 
 ```bash
 # 1. Clone the repository
-git clone https://github.com/Madhuka-Fernando/focus-vault.git
+git clone [https://github.com/Madhuka-Fernando/focus-vault.git](https://github.com/Madhuka-Fernando/focus-vault.git)
 cd focus-vault
 
 # 2. Install dependencies
